@@ -16,6 +16,9 @@ leaves your machine.
 docker run --rm -v "$PWD:/repo:ro" ghcr.io/okapi-hq/api-grep scan /repo
 ```
 
+The image is private: log in to ghcr.io once with a GitHub token that can read packages
+(`gh auth refresh -s read:packages`, then `gh auth token | docker login ghcr.io -u <your login> --password-stdin`).
+
 ## Supported languages
 
 <table align="center">
