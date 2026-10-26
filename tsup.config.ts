@@ -8,7 +8,9 @@ export default defineConfig({
   entry: ["src/cli.ts", "src/index.ts"],
   format: ["esm"],
   target: "node20",
-  dts: { entry: "src/index.ts" },
+  // tsup 8 sets `baseUrl: "."` on its own declaration build, which TypeScript 6
+  // deprecates; tsconfig.json has no baseUrl. tsup 9 drops it, but needs Node 22.18+.
+  dts: { entry: "src/index.ts", compilerOptions: { ignoreDeprecations: "6.0" } },
   clean: true,
   sourcemap: true,
   banner: { js: "#!/usr/bin/env node" },
