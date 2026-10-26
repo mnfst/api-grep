@@ -217,11 +217,15 @@ function compilerOptions(languages: CheckerLanguage[]): ts.CompilerOptions {
 /** The compiler options of a scan: its tsconfig and what that extends are read inside `bound` only. */
 function compilerOptionsOf({ file, bound }: TsconfigChoice, languages: CheckerLanguage[]): ts.CompilerOptions {
   const extra = compilerOptions(languages);
-  if (!file) return { skipLibCheck: true, noEmit: true, allowJs: false, strict: false, esModuleInterop: true, ...extra };
+  if (!file) return { skipLibCheck: true, noEmit: true, allowJs: false, strict: false, esModuleInterop: true, types: ALL_TYPES, ...extra };
   const fileSystem = bound === undefined ? undefined : new BoundedFileSystem(bound);
   const project = new Project({ resolutionHost: leanResolution, fileSystem, tsConfigFilePath: file, skipAddingFilesFromTsConfig: true, compilerOptions: { skipLibCheck: true, noEmit: true, ...extra } });
-  return project.getCompilerOptions();
+  const options = project.getCompilerOptions();
+  return options.types === undefined ? { ...options, types: ALL_TYPES } : options;
 }
+
+/** Every installed `@types` package, as TypeScript before 6.0 included when `types` is unset (6.0 includes none). */
+const ALL_TYPES = ["*"];
 
 export function scopeOf(opts: LoadOptions): Scope {
   const dir = path.resolve(opts.dir);
