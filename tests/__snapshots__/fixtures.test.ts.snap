@@ -7242,33 +7242,42 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
             "type": "object",
           },
           "billing_cycle_anchor": {
-            "anyOf": [
-              {
-                "enum": [
-                  "now",
-                ],
-                "type": "string",
-              },
-              {
-                "enum": [
-                  "unchanged",
-                ],
-                "type": "string",
-              },
-              {
-                "fromType": "OtherString",
-                "properties": {
-                  "length": {
-                    "type": "number",
+            "fromType": "BillingCycleAnchor",
+            "properties": {
+              "type": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "now",
+                    ],
+                    "type": "string",
                   },
-                },
-                "required": [
-                  "length",
+                  {
+                    "enum": [
+                      "unchanged",
+                    ],
+                    "type": "string",
+                  },
+                  {
+                    "fromType": "OtherString",
+                    "properties": {
+                      "length": {
+                        "type": "number",
+                      },
+                    },
+                    "required": [
+                      "length",
+                    ],
+                    "type": "object",
+                  },
                 ],
-                "type": "object",
+                "type": "union",
               },
+            },
+            "required": [
+              "type",
             ],
-            "type": "union",
+            "type": "object",
           },
           "billing_schedules": {
             "anyOf": [
@@ -7730,6 +7739,18 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
                 "clear_usage": {
                   "type": "boolean",
                 },
+                "current_trial": {
+                  "fromType": "CurrentTrial",
+                  "properties": {
+                    "trial_offer": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "trial_offer",
+                  ],
+                  "type": "object",
+                },
                 "deleted": {
                   "type": "boolean",
                 },
@@ -8108,7 +8129,44 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
                       },
                       {
                         "fromType": "Billie",
-                        "properties": {},
+                        "properties": {
+                          "company_details": {
+                            "anyOf": [
+                              {
+                                "type": "unknown",
+                              },
+                            ],
+                            "type": "union",
+                          },
+                        },
+                        "required": [],
+                        "type": "object",
+                      },
+                    ],
+                    "type": "union",
+                  },
+                  "blik": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "",
+                        ],
+                        "type": "string",
+                      },
+                      {
+                        "fromType": "Blik",
+                        "properties": {
+                          "mandate_options": {
+                            "fromType": "MandateOptions",
+                            "properties": {
+                              "expires_at": {
+                                "type": "unknown",
+                              },
+                            },
+                            "required": [],
+                            "type": "object",
+                          },
+                        },
                         "required": [],
                         "type": "object",
                       },
@@ -8455,6 +8513,12 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
                         {
                           "enum": [
                             "billie",
+                          ],
+                          "type": "string",
+                        },
+                        {
+                          "enum": [
+                            "blik",
                           ],
                           "type": "string",
                         },
@@ -8896,6 +8960,35 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
               "end_behavior": {
                 "fromType": "EndBehavior",
                 "properties": {
+                  "billing_cycle_anchor": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "now",
+                        ],
+                        "type": "string",
+                      },
+                      {
+                        "enum": [
+                          "unchanged",
+                        ],
+                        "type": "string",
+                      },
+                      {
+                        "fromType": "OtherString",
+                        "properties": {
+                          "length": {
+                            "type": "number",
+                          },
+                        },
+                        "required": [
+                          "length",
+                        ],
+                        "type": "object",
+                      },
+                    ],
+                    "type": "union",
+                  },
                   "missing_payment_method": {
                     "anyOf": [
                       {
@@ -8932,9 +9025,7 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
                     "type": "union",
                   },
                 },
-                "required": [
-                  "missing_payment_method",
-                ],
+                "required": [],
                 "type": "object",
               },
             },
@@ -9064,7 +9155,9 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
                 "type": "account",
               },
             },
-            "billing_cycle_anchor": "now",
+            "billing_cycle_anchor": {
+              "type": "now",
+            },
             "billing_schedules": "",
             "billing_thresholds": "",
             "cancel_at": "",
@@ -9099,59 +9192,65 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
               {
                 "billing_thresholds": "",
                 "clear_usage": true,
-                "deleted": true,
-                "discounts": "",
-                "id": "nuaztgzm",
-                "metadata": "",
-                "plan": "marble walnut",
-                "price": "4881",
-                "price_data": {
-                  "currency": "usd",
-                  "product": "glacier ridge",
-                  "recurring": {
-                    "interval": "wander dune",
-                    "interval_count": 870,
-                  },
-                  "tax_behavior": "exclusive",
-                  "unit_amount": 1284,
-                  "unit_amount_decimal": {
-                    "_coefficient": "estuary nectar",
-                    "_exponent": "sable anchor",
-                  },
+                "current_trial": {
+                  "trial_offer": "quartz echo",
                 },
-                "quantity": 4,
-                "tax_rates": "",
-              },
-              {
-                "billing_thresholds": "",
-                "clear_usage": true,
                 "deleted": true,
                 "discounts": "",
-                "id": "cidmi73d",
+                "id": "aztgzmlq",
                 "metadata": "",
-                "plan": "ember falcon",
-                "price": "3692",
+                "plan": "zephyr glacier",
+                "price": "3802",
                 "price_data": {
                   "currency": "usd",
-                  "product": "zephyr cedar",
+                  "product": "wander dune",
                   "recurring": {
-                    "interval": "sable jasper",
-                    "interval_count": 421,
+                    "interval": "anchor summit",
+                    "interval_count": 918,
                   },
                   "tax_behavior": "exclusive",
-                  "unit_amount": 551,
+                  "unit_amount": 3227,
                   "unit_amount_decimal": {
-                    "_coefficient": "quiet meadow",
-                    "_exponent": "fable koala",
+                    "_coefficient": "sable anchor",
+                    "_exponent": "onyx copper",
                   },
                 },
                 "quantity": 3,
                 "tax_rates": "",
               },
+              {
+                "billing_thresholds": "",
+                "clear_usage": true,
+                "current_trial": {
+                  "trial_offer": "meadow pebble",
+                },
+                "deleted": true,
+                "discounts": "",
+                "id": "i73dghnq",
+                "metadata": "",
+                "plan": "cedar sable",
+                "price": "2694",
+                "price_data": {
+                  "currency": "usd",
+                  "product": "umber maple",
+                  "recurring": {
+                    "interval": "quiet meadow",
+                    "interval_count": 569,
+                  },
+                  "tax_behavior": "exclusive",
+                  "unit_amount": 6460,
+                  "unit_amount_decimal": {
+                    "_coefficient": "jasper beacon",
+                    "_exponent": "velvet haven",
+                  },
+                },
+                "quantity": 6,
+                "tax_rates": "",
+              },
             ],
             "metadata": "",
             "off_session": true,
-            "on_behalf_of": "beacon velvet",
+            "on_behalf_of": "onyx glacier",
             "pause_collection": "",
             "payment_behavior": "allow_incomplete",
             "payment_settings": {
@@ -9159,6 +9258,7 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
                 "acss_debit": "",
                 "bancontact": "",
                 "billie": "",
+                "blik": "",
                 "card": "",
                 "customer_balance": "",
                 "konbini": "",
@@ -9173,12 +9273,13 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
             },
             "pending_invoice_item_interval": "",
             "proration_behavior": "always_invoice",
-            "proration_date": 1757984545,
+            "proration_date": 1708142975,
             "transfer_data": "",
             "trial_end": "now",
             "trial_from_plan": true,
             "trial_settings": {
               "end_behavior": {
+                "billing_cycle_anchor": "now",
                 "missing_payment_method": "cancel",
               },
             },
@@ -9190,7 +9291,7 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
           },
           "method": "POST",
           "query": {},
-          "url": "https://api.stripe.com/v1/subscriptions/vmue7lin",
+          "url": "https://api.stripe.com/v1/subscriptions/7linwu79",
           "variant": "full",
         },
         {
@@ -9241,7 +9342,9 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
                 "type": "self",
               },
             },
-            "billing_cycle_anchor": "unchanged",
+            "billing_cycle_anchor": {
+              "type": "unchanged",
+            },
             "billing_schedules": [
               {
                 "applies_to": [
@@ -9313,106 +9416,116 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
                   "usage_gte": 80,
                 },
                 "clear_usage": false,
+                "current_trial": {
+                  "trial_offer": "ember orbit",
+                },
                 "deleted": false,
                 "discounts": [
                   {
-                    "coupon": "HF6F76",
-                    "discount": "marble island",
-                    "promotion_code": "horizon dune",
+                    "coupon": "6F76LI",
+                    "discount": "horizon dune",
+                    "promotion_code": "ultra juniper",
                   },
                 ],
-                "id": "2wr0fkjp",
+                "id": "r0fkjpev",
                 "metadata": {},
-                "plan": "willow hollow",
-                "price": "6275",
+                "plan": "juniper summit",
+                "price": "643",
                 "price_data": {
                   "currency": "usd",
-                  "product": "summit maple",
+                  "product": "dune canyon",
                   "recurring": {
-                    "interval": "dune canyon",
-                    "interval_count": 297,
+                    "interval": "lagoon juniper",
+                    "interval_count": 858,
                   },
                   "tax_behavior": "inclusive",
-                  "unit_amount": 6215,
+                  "unit_amount": 991,
                   "unit_amount_decimal": {
-                    "_coefficient": "anchor meadow",
-                    "_exponent": "tundra pebble",
+                    "_coefficient": "tundra pebble",
+                    "_exponent": "horizon fable",
                   },
                 },
-                "quantity": 3,
+                "quantity": 4,
                 "tax_rates": [
-                  "0.57",
+                  "0.12",
                 ],
               },
             ],
             "metadata": {},
             "off_session": false,
-            "on_behalf_of": "onyx summit",
+            "on_behalf_of": "harbor birch",
             "pause_collection": {
               "behavior": "mark_uncollectible",
-              "resumes_at": 1701425810,
+              "resumes_at": 1716281574,
             },
             "payment_behavior": "default_incomplete",
             "payment_settings": {
               "payment_method_options": {
                 "acss_debit": {
                   "mandate_options": {
-                    "transaction_type": "birch jasper",
+                    "transaction_type": "river ember",
                   },
-                  "verification_method": "river ember",
+                  "verification_method": "falcon kestrel",
                 },
                 "bancontact": {
-                  "preferred_language": "falcon kestrel",
+                  "preferred_language": "inlet haven",
                 },
-                "billie": {},
+                "billie": {
+                  "company_details": "river yarrow",
+                },
+                "blik": {
+                  "mandate_options": {
+                    "expires_at": "2025-10-16T09:44:06Z",
+                  },
+                },
                 "card": {
                   "mandate_options": {
-                    "amount": "9756",
-                    "amount_type": "9679",
-                    "description": "River yarrow ember timber xenon opal.",
+                    "amount": "8281",
+                    "amount_type": "6990",
+                    "description": "Velvet delta orbit quiet delta birch.",
                   },
-                  "network": "velvet delta",
-                  "request_three_d_secure": "orbit quiet",
+                  "network": "ultra ridge",
+                  "request_three_d_secure": "beacon koala",
                 },
                 "customer_balance": {
                   "bank_transfer": {
-                    "eu_bank_transfer": "delta birch",
-                    "type": "ultra ridge",
+                    "eu_bank_transfer": "canyon saffron",
+                    "type": "saffron velvet",
                   },
-                  "funding_type": "beacon koala",
+                  "funding_type": "atlas zenith",
                 },
                 "konbini": {},
                 "payto": {
                   "mandate_options": {
-                    "amount": "1883",
-                    "purpose": "saffron saffron",
+                    "amount": "3539",
+                    "purpose": "beacon quartz",
                   },
                 },
                 "pix": {
-                  "expires_after_seconds": 17,
+                  "expires_after_seconds": 69,
                   "mandate_options": {
-                    "amount": "4998",
-                    "amount_includes_iof": "8455",
-                    "end_date": "2025-08-15T21:09:20Z",
-                    "payment_schedule": "quartz opal",
+                    "amount": "9670",
+                    "amount_includes_iof": "3043",
+                    "end_date": "2025-09-21T06:48:41Z",
+                    "payment_schedule": "ember raven",
                   },
                 },
                 "sepa_debit": {},
                 "upi": {
                   "mandate_options": {
-                    "amount": "9670",
-                    "amount_type": "3043",
-                    "description": "Island kestrel ember raven quill estuary.",
-                    "end_date": "2025-12-14T19:25:59Z",
+                    "amount": "7275",
+                    "amount_type": "9248",
+                    "description": "Maple wander ridge ember verdant lantern.",
+                    "end_date": "2025-06-15T08:46:27Z",
                   },
                 },
                 "us_bank_account": {
                   "financial_connections": {
-                    "filters": "ridge ember",
-                    "permissions": "verdant lantern",
-                    "prefetch": "atlas quartz",
+                    "filters": "indigo compass",
+                    "permissions": "orbit quiet",
+                    "prefetch": "river island",
                   },
-                  "verification_method": "indigo compass",
+                  "verification_method": "mosaic harbor",
                 },
               },
               "payment_method_types": [
@@ -9422,18 +9535,19 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
             },
             "pending_invoice_item_interval": {
               "interval": "month",
-              "interval_count": 151,
+              "interval_count": 733,
             },
             "proration_behavior": "create_prorations",
-            "proration_date": 1702564250,
+            "proration_date": 1723530475,
             "transfer_data": {
-              "amount_percent": 729,
-              "destination": "island mosaic",
+              "amount_percent": 694,
+              "destination": "haven yonder",
             },
-            "trial_end": 3,
+            "trial_end": 78,
             "trial_from_plan": false,
             "trial_settings": {
               "end_behavior": {
+                "billing_cycle_anchor": "unchanged",
                 "missing_payment_method": "create_invoice",
               },
             },
@@ -9445,7 +9559,7 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
           },
           "method": "POST",
           "query": {},
-          "url": "https://api.stripe.com/v1/subscriptions/0oc842d2",
+          "url": "https://api.stripe.com/v1/subscriptions/d282i7nt",
           "variant": "alt",
         },
       ],
