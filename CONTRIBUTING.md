@@ -367,5 +367,3 @@ The report is a contract other tools read. Its source is [`src/report/schema.ts`
    releases are automatic and read them. `fix:` makes a patch, `feat:` a minor, `feat!:` or a
    `BREAKING CHANGE:` footer a major (a report schema major is one); `docs:`, `chore:`, `test:` and
    `refactor:` make none. Nobody bumps the version by hand.
-
-By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

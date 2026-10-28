@@ -1,7 +1,6 @@
 # api-grep
 
 [![CI](https://github.com/okapi-hq/api-grep/actions/workflows/ci.yml/badge.svg)](https://github.com/okapi-hq/api-grep/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 
 **Find every outbound HTTP and SDK call in a codebase, without running it.**
@@ -275,7 +274,3 @@ check over regression fixtures. How to run the evaluation: [eval/README.md](eval
 New SDK registries and languages are the most useful contributions. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup,
 tests and how to add a registry. This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md); to report a
 vulnerability, see [SECURITY.md](SECURITY.md).
-
-## License
-
-[MIT](LICENSE)

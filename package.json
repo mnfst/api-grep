@@ -31,7 +31,7 @@
     "url": "git+https://github.com/okapi-hq/api-grep.git"
   },
   "type": "module",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "author": "Okapi",
   "packageManager": "pnpm@10.32.1",
   "engines": {
