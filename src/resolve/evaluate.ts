@@ -1,4 +1,5 @@
 import { Node, SyntaxKind, type CallExpression, type Expression, type PropertyAccessExpression, type VariableDeclaration } from "ts-morph";
+import { assignmentsIn } from "../ast/assignments.js";
 import { classPropertyInitializer } from "../ast/class.js";
 import { constructedName, unwrap } from "../ast/expr.js";
 import { isFunctionLike } from "../ast/function.js";
@@ -106,10 +107,8 @@ function evalIdentifier(u: Expression, ctx: EvalCtx, depth: number): Part[] {
 /** `let url; if (full) url = path; else url = \`https://...${path}\`;`: the values assigned to a variable declared bare. */
 function assignedValues(decl: VariableDeclaration): Expression[] {
   const scope = decl.getFirstAncestor((a) => isFunctionLike(a)) ?? decl.getSourceFile();
-  const name = decl.getName();
-  return scope.getDescendantsOfKind(SyntaxKind.BinaryExpression).flatMap((b) => {
-    const left = b.getLeft();
-    const own = b.getOperatorToken().getKind() === SyntaxKind.EqualsToken && Node.isIdentifier(left) && left.getText() === name && declarationsOf(left)[0] === decl;
+  return assignmentsIn(scope, decl.getName()).flatMap((b) => {
+    const own = b.getOperatorToken().getKind() === SyntaxKind.EqualsToken && declarationsOf(b.getLeft())[0] === decl;
     return own ? [b.getRight()] : [];
   });
 }

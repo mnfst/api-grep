@@ -1,10 +1,10 @@
-import { Node, SyntaxKind, VariableDeclarationKind, type CallExpression, type Expression, type NewExpression, type VariableDeclaration } from "ts-morph";
+import { Node, VariableDeclarationKind, type CallExpression, type Expression, type NewExpression, type VariableDeclaration } from "ts-morph";
+import { assignmentsTo } from "./assignments.js";
 import { guardedValue, unwrap } from "./expr.js";
 import { declarationsOf } from "./object.js";
 
 type Construction = CallExpression | NewExpression;
 
-const ASSIGNS = new Set([SyntaxKind.EqualsToken, SyntaxKind.QuestionQuestionEqualsToken, SyntaxKind.BarBarEqualsToken]);
 const MEMO = new WeakMap<VariableDeclaration, Construction | null>();
 
 /** No value of its own: `let client;`, `let client: OpenAI | null = null`. */
@@ -25,9 +25,8 @@ export function assignedConstruction(decl: VariableDeclaration): Construction | 
   const list = decl.getVariableStatement()?.getDeclarationKind();
   if (list !== VariableDeclarationKind.Const && unset(decl.getInitializer()) && Node.isIdentifier(decl.getNameNode())) {
     const name = decl.getName();
-    for (const bin of decl.getSourceFile().getDescendantsOfKind(SyntaxKind.BinaryExpression)) {
+    for (const bin of assignmentsTo(decl.getSourceFile(), name)) {
       const left = bin.getLeft();
-      if (!ASSIGNS.has(bin.getOperatorToken().getKind()) || !Node.isIdentifier(left) || left.getText() !== name) continue;
       const right = guardedValue(bin.getRight());
       if ((Node.isCallExpression(right) || Node.isNewExpression(right)) && declarationsOf(left)[0] === decl) {
         found = right;
