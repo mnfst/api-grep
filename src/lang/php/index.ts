@@ -28,6 +28,7 @@ import slackPhpApi from "./registry/slack-php-api.json" with { type: "json" };
 import stripePhp from "./registry/stripe-php.json" with { type: "json" };
 import twilioPhp from "./registry/twilio-php.json" with { type: "json" };
 import telegramBotSdk from "./registry/telegram-bot-sdk.json" with { type: "json" };
+import { repairPhp } from "./repair.js";
 
 /** Registries sharing an import root are told apart by their instance names (`Aws.S3` / `Aws.BedrockRuntime`). */
 export const PHP_REGISTRY = [
@@ -76,6 +77,8 @@ export const phpLanguage: IrLanguage = {
   ecosystem: "composer",
   grammar: "php",
   extensions: [".php"],
+  // syntax the grammar does not know yet (typed class constants, `readonly` before the visibility), rewritten in place
+  repair: repairPhp,
   excludes: PHP_EXCLUDES,
   lower: lowerPhp,
   moduleVarsVisible: false,

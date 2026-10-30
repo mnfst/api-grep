@@ -267,6 +267,10 @@ openai-php, Anthropic, Gemini, AWS S3 and Bedrock runtime, Twilio, kreait Fireba
 Resend, PostHog, SendGrid, Mailgun, jolicode Slack, irazasyed/telegram-bot-sdk, mercadopago/dx-php 3.x and 2.x: its
 active records read the properties set on the variable, `$p->items = v`, lowered as `FunctionDef.attrSets`).
 
+**Parsed:** tree-sitter-php does not read typed class constants (PHP 8.3, `public const string NAME = 'x'`) nor
+`readonly` before the visibility (`readonly public string $path`): a file that fails on them is repaired in place
+(the type blanked, the two words swapped, same length: `src/lang/php/repair.ts`).
+
 **Resolved:** namespaces and `use` (classes, `use function`, `use const`, groups, aliases), fully qualified names,
 `self::` / `static::` / `parent::` (`static::` and `$this` bind late, to the subclass a base method runs on), class
 constants and static properties, `define()` and `const` (visible from every
@@ -1110,7 +1114,8 @@ skipped while lowering, and the file a `#[cfg(test)] mod x;` declares is read fo
 (`link.ts`). `examples/` is read, as in the other languages.
 
 **How the open issues apply:** #3 (per-file parse and internal errors; a file using syntax the grammar does not know
-yet, `&raw` as a variable or an attribute on a pattern's field, is repaired in place, `repair.ts`; a macro whose input
+yet, `&raw` as a variable, an attribute on a pattern's field or Rust 2024's `unsafe extern` blocks, is repaired in
+place, `repair.ts`; a macro whose input
 does not parse is left unread), #4 (the same diagnostics as the other tree-sitter languages; parameters are typed), #5
 (`tests/fixtures/rust/**/expected.json` in the recall check, a workspace of two crates and a negative fixture checked
 by `tests/rust.test.ts`), #6 and #7 (crates.io names per provider in `providers.json`, `ecosystem: "cargo"`), #8 (env

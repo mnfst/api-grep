@@ -1392,6 +1392,12 @@ exports[`regression fixtures > php/json-rpc 1`] = `
 ]
 `;
 
+exports[`regression fixtures > php/modern-syntax 1`] = `
+[
+  "Mailer.php:21 api.example-mail.com POST /v3/send",
+]
+`;
+
 exports[`regression fixtures > php/negatives 1`] = `[]`;
 
 exports[`regression fixtures > php/receiver/manifest 1`] = `
@@ -2939,6 +2945,12 @@ exports[`regression fixtures > rust/clients 1`] = `
   "clients.rs:27 resend POST /emails",
   "clients.rs:32 postmark POST /email",
   "clients.rs:33 api.ipify.org GET /",
+]
+`;
+
+exports[`regression fixtures > rust/edition-2024 1`] = `
+[
+  "ffi.rs:10 hc-ping.example-status.com GET /ping/{abs}",
 ]
 `;
 

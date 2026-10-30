@@ -1,0 +1,6 @@
+{
+  "issue": "Rust 2024 `unsafe extern` blocks and their `safe` items, which tree-sitter-rust does not parse: repaired in place",
+  "calls": [
+    {"file": "ffi.rs", "line": 10, "provider": "hc-ping.example-status.com"}
+  ]
+}
