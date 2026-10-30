@@ -53,6 +53,18 @@ describe("scan robustness", () => {
 });
 
 describe("values defined from themselves", () => {
+  it("reads a parameter whose default names itself (`def f(dtype=dtype())`)", async () => {
+    const r = await scanFixture("robustness/python-default-self");
+    expect(at(r, "loader.py", 5)).toMatchObject({ host: "hub.example-models.com", pathTemplate: "/v1/weights" });
+    expect(r.diagnostics).toMatchObject({ skipped: [], droppedCalls: [], complete: true });
+  });
+
+  it("reads a dict merged into itself (`self.hparams = {**self.hparams, **self.hparams[k]}`)", async () => {
+    const r = await scanFixture("robustness/python-self-merged-dict");
+    expect(at(r, "model.py", 19)).toMatchObject({ host: "hub.example-models.com", pathTemplate: "/v1/models" });
+    expect(r.diagnostics).toMatchObject({ skipped: [], droppedCalls: [], complete: true });
+  });
+
   it("reads a Python name defined from itself (`line = json.loads(line)`) without overflowing the stack", async () => {
     const r = await scanFixture("robustness/python-self-reference");
     expect(at(r, "report.py", 14)).toMatchObject({ host: "hooks.example-chat.com", pathTemplate: "/services/notify", method: "POST" });
