@@ -94,9 +94,9 @@ export function pickedEntry(e: Expr, fn: FunctionDef, ctx: IrCtx): Scoped | unde
 }
 
 /** A key written as a literal (or a constant holding one). */
-export function staticKey(e: Expr | undefined, fn: FunctionDef, ctx: IrCtx): string | undefined {
+export function staticKey(e: Expr | undefined, fn: FunctionDef, ctx: IrCtx, depth = 0): string | undefined {
   if (!e) return undefined;
-  const d = deref(e, fn, ctx);
+  const d = deref(e, fn, ctx, depth);
   if (d.expr.k === "str") return d.expr.v;
   if (d.expr.k === "num") return String(d.expr.v);
   return undefined;
@@ -112,17 +112,21 @@ export function dictOf(e: Expr, fn: FunctionDef, ctx: IrCtx, depth = 0): { entri
   return d.expr.k === "dict" ? { entries: d.expr.entries, fn: d.fn } : undefined;
 }
 
-/** The value of `key` in a dict literal, also through `**spread` of another literal. */
-export function entryOf(dict: { entries: Entry[]; fn: FunctionDef }, key: string, ctx: IrCtx, depth = 0): Scoped | undefined {
+/**
+ * The value of `key` in a dict literal, also through `**spread` of another literal. `budget` is the dereferencing
+ * already spent to reach the dict: its keys and spreads are read within what is left of it, so a dict whose keys are
+ * read through itself ends.
+ */
+export function entryOf(dict: { entries: Entry[]; fn: FunctionDef }, key: string, ctx: IrCtx, depth = 0, budget = 0): Scoped | undefined {
   let found: Scoped | undefined;
   for (const en of dict.entries) {
     if (en.spread) {
-      const inner = depth < 3 ? dictOf(en.value, dict.fn, ctx) : undefined;
-      const hit = inner ? entryOf(inner, key, ctx, depth + 1) : undefined;
+      const inner = depth < 3 ? dictOf(en.value, dict.fn, ctx, budget) : undefined;
+      const hit = inner ? entryOf(inner, key, ctx, depth + 1, budget) : undefined;
       if (hit) found = hit;
       continue;
     }
-    if (staticKey(en.key, dict.fn, ctx) === key) found = { expr: en.value, fn: dict.fn };
+    if (staticKey(en.key, dict.fn, ctx, budget) === key) found = { expr: en.value, fn: dict.fn };
   }
   return found;
 }
@@ -152,7 +156,7 @@ export function dictRead(e: Expr, fn: FunctionDef, ctx: IrCtx, depth = 0): DictR
   let fallback: Expr | undefined;
   if (e.k === "index") {
     obj = e.obj;
-    key = staticKey(e.key, fn, ctx);
+    key = staticKey(e.key, fn, ctx, depth + 1);
   } else if (e.k === "call" && e.fn.k === "attr" && READS.has(e.fn.name) && e.args.length >= 1 && e.args.length <= 2 && e.args.every((a) => !a.name && !a.spread)) {
     // a literal key only: `requests.get(url)` reads no dict
     if (e.args[0]!.value.k !== "str") return undefined;
@@ -162,7 +166,7 @@ export function dictRead(e: Expr, fn: FunctionDef, ctx: IrCtx, depth = 0): DictR
   } else return undefined;
   if (key === undefined) return undefined;
   const dict = dictOf(obj, fn, ctx, depth);
-  const entry = dict ? entryOf(dict, key, ctx) : undefined;
+  const entry = dict ? entryOf(dict, key, ctx, 0, depth + 1) : undefined;
   return { key, known: !!dict && !orFallback(obj, fn, ctx), ...(entry ? { entry } : {}), ...(fallback ? { fallback } : {}) };
 }
 
