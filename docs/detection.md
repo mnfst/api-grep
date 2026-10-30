@@ -30,7 +30,9 @@ through `new Stripe()`, exported instances in other files, class properties (`th
 local factories (also lazy singletons: `let client; ... client ??= new OpenAI(); return client`, the construction
 a `let` declared without a value is given in its file), clients built behind a guard (`key ? new Resend(key) : null`,
 `url && createClient(url, k)`, `globalThis.db ?? createClient(url, k)`: the other side is no client, or the same one kept
-from an earlier run; two built branches are not picked), an SDK a project module hands on under its own name
+from an earlier run; two built branches are not picked), a client behind a `new Proxy(target, handler)` (the target,
+or, for an empty stand-in built on first use, `new Proxy({} as Client, { get(_, p) { c ??= make(); return
+Reflect.get(c, p) } })`, the value the handler's `Reflect.get` reads), an SDK a project module hands on under its own name
 (`export { Sentry }` after `import * as Sentry from "@sentry/react"`, `module.exports = Sentry` after
 `require("@sentry/node")`), a module loaded on demand (`const { OpenAI } = await import("openai")`; a `let` given
 `require("pkg").default` later in its file or the module an `import("pkg").then((mod) => ...)` callback receives, when

@@ -1,4 +1,4 @@
-import { Node, SyntaxKind, type Expression } from "ts-morph";
+import { Node, SyntaxKind, type Expression, type NewExpression } from "ts-morph";
 
 /** Strips parentheses, casts, non-null assertions and awaits. */
 export function unwrap(e: Expression): Expression {
@@ -15,15 +15,35 @@ export const isNothing = (e: Expression): boolean => Node.isNullLiteral(e) || No
 const isBuilt = (e: Expression): boolean => Node.isCallExpression(e) || Node.isNewExpression(e);
 
 /**
+ * The object a `new Proxy(target, handler)` forwards to: its target, or, for a lazy client behind an empty stand-in
+ * (`new Proxy({} as Client, { get(_, p) { client ??= make(); return Reflect.get(client, p) } })`), what the handler's
+ * `Reflect.get` reads.
+ */
+function proxiedValue(e: NewExpression): Expression | undefined {
+  const [target, handler] = e.getArguments() as Expression[];
+  if (!target) return undefined;
+  const t = unwrap(target);
+  if (!Node.isObjectLiteralExpression(t) || t.getProperties().length > 0) return t;
+  for (const call of handler?.getDescendantsOfKind(SyntaxKind.CallExpression) ?? []) {
+    const read = call.getExpression().getText() === "Reflect.get" ? call.getArguments()[0] : undefined;
+    if (read && Node.isIdentifier(read)) return read;
+  }
+  return undefined;
+}
+
+/**
  * The value a guard yields when it yields one (`unwrap` first): `key ? new Resend(key) : null`, `url && createClient(url)`,
  * `globalThis.db ?? createClient(url)` (the other side is the same client, kept from an earlier run). The other branch
- * is no value at all, so the client is the only thing the code can call; two built branches stay as they are.
+ * is no value at all, so the client is the only thing the code can call; two built branches stay as they are. A
+ * `new Proxy(...)` is the object it forwards to (`proxiedValue`).
  */
 export function guardedValue(e: Expression): Expression {
   let cur = unwrap(e);
   for (let i = 0; i < 4; i++) {
     let next: Expression | undefined;
-    if (Node.isConditionalExpression(cur)) {
+    if (Node.isNewExpression(cur) && cur.getExpression().getText() === "Proxy") {
+      next = proxiedValue(cur);
+    } else if (Node.isConditionalExpression(cur)) {
       const [a, b] = [unwrap(cur.getWhenTrue()), unwrap(cur.getWhenFalse())];
       next = isNothing(b) ? a : isNothing(a) ? b : undefined;
     } else if (Node.isBinaryExpression(cur)) {

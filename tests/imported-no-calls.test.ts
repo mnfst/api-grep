@@ -58,3 +58,15 @@ describe("imported SDKs without calls", () => {
     expect(r.calls.some((c) => c.location.file === "notify.py" && c.location.line === 29)).toBe(false);
   });
 });
+
+describe("clients behind a Proxy", () => {
+  it("reads a client behind a Proxy: its target, or what a lazy handler's Reflect.get reads", async () => {
+    const r = await scanFixture("sdk/proxied-clients");
+    expect(r.calls.map((c) => [c.location.line, c.provider, c.method, c.pathTemplate])).toEqual([
+      [4, "supabase", "POST", "/rest/v1/albums"],
+      [6, "supabase", "POST", "/storage/v1/object/covers/{title}.png"],
+      [7, "api.example-shop.com", "GET", "/orders"],
+    ]);
+    expect(r.coverage!.sdks.map((s) => [s.package, s.status])).toEqual([["@supabase/supabase-js", "ok"]]);
+  });
+});
