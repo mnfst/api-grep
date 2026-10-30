@@ -517,7 +517,7 @@ TypeScript; Python follows the same ones with its own syntax (f-strings, `%` and
   branch with a literal host (`cloud ? "https://api..." : selfHostedUrl`): the other value is not
   listed. A variable assigned in branches reads the same way. A helper with several `return`s, a table and a Rust
   `match` are host tables (above): one call per host.
-- Wrapper expansion stops at six wrappers (four in the languages read with tree-sitter); the definition-site call is
+- Wrapper expansion stops at six wrappers, in every language; the definition-site call is
   still reported and deeper call sites are listed in `diagnostics.unfollowed` (`wrapper-depth`). A wrapper that calls
   several others keeps the requests of the first three it reaches.
 - Host tables: only the first table a call's URL reads that tells hosts apart is listed (of the first three it meets);

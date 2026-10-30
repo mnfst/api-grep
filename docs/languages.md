@@ -129,7 +129,7 @@ The engine (`src/lang/ir/`) then works on that model only:
 | `steps.ts`, `fluent-chain.ts`, `fluent.ts` | fluent builders read from step tables (`Request.Builder().url(u).post(b)`, also through variables, fields and factories; `fluentChains` follows each return of a factory and each branch of a conditional) and values built entry by entry (`JSONObject().put(k, v)`, `FormBody.Builder().add(k, v)`, `HttpHeaders().set(k, v)`) |
 | `pairs.ts` | headers and query parameters set one at a time (builder steps, interceptors, annotated parameters), and those the client adds (`clientParts`) |
 | `conditional.ts` | the steps of code run for each request (interceptors, filters) that run on some requests only: in a branch, a loop, after an early return (`clientParts` `optional`, #69) |
-| `detect.ts`, `wrappers.ts` | detection per function, wrapper expansion up to four deep, `injected-client` / `injected-fetch` / `wrapper-depth` diagnostics |
+| `detect.ts`, `wrappers.ts` | detection per function, wrapper expansion up to six deep, `injected-client` / `injected-fetch` / `wrapper-depth` diagnostics |
 | `receiver.ts` | SDK calls on untyped parameters: the clients callers pass, else the one declared SDK, else `receiver-unknown` (#37) |
 | `extensions.ts` | Kotlin extension functions: the extension a member call runs, by the receiver type of its value's chain (#86) |
 | `build.ts`, `scan.ts` | report `Call`s, the scan driver (per-file errors are diagnostics, never fatal) and SDK coverage |

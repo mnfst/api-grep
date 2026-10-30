@@ -1,0 +1,13 @@
+{
+  "issue": "https://github.com/okapi-hq/api-grep/issues/3",
+  "calls": [
+    {"file": "grader.py", "line": 7, "provider": "unknown"},
+    {"file": "grader.py", "line": 11, "provider": "api.example-grader.com"},
+    {"file": "grader.py", "line": 15, "provider": "api.example-grader.com"},
+    {"file": "grader.py", "line": 19, "provider": "api.example-grader.com"},
+    {"file": "grader.py", "line": 24, "provider": "api.example-grader.com"},
+    {"file": "grader.py", "line": 29, "provider": "api.example-grader.com"},
+    {"file": "grader.py", "line": 33, "provider": "api.example-grader.com"},
+    {"file": "grader.py", "line": 38, "provider": "api.example-grader.com", "orUnfollowed": true}
+  ]
+}
