@@ -4,6 +4,7 @@ import { fluentMap } from "./fluent.js";
 import { classField, lookup, receiverClass } from "./project.js";
 import { injectedCall, injectedField, paramValue } from "./injected.js";
 import type { IrCtx } from "./raw.js";
+import { resolveCallOf } from "./resolve-call.js";
 import { choose } from "../../resolve/choice.js";
 
 const MAX_DEPTH = 8;
@@ -52,7 +53,7 @@ export function deref(e: Expr, fn: FunctionDef, ctx: IrCtx, depth = 0): Scoped {
     if (injected) return deref(injected.expr, injected.fn, ctx, depth + 1);
   }
   if (e.k === "call") {
-    const resolved = ctx.idx.lang.resolveCall?.(e, fn, ctx) ?? injectedCall(e, fn, ctx);
+    const resolved = resolveCallOf(e, fn, ctx) ?? injectedCall(e, fn, ctx);
     if (resolved) return deref(resolved.expr, resolved.fn, ctx, depth + 1);
   }
   if (e.k === "or") {

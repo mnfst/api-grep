@@ -14,6 +14,7 @@ import { callerCtx, paramSources } from "./param-values.js";
 import { argFor, exprText } from "./model.js";
 import { classField, lookup } from "./project.js";
 import { withSubst, type IrCtx, type Subst } from "./raw.js";
+import { resolveCallOf } from "./resolve-call.js";
 import { classShape, constructedClass, typeShape } from "./types.js";
 import { recordField, type RecordField } from "./object-fields.js";
 import { constantAt, dictRead, knownConstant, staticKey } from "./values.js";
@@ -142,7 +143,7 @@ function paramShape(p: Param, fn: FunctionDef, ctx: IrCtx, depth: number, unread
 
 function callShape(e: CallExpr, fn: FunctionDef, ctx: IrCtx, depth: number, dynamic: DynamicPart[]): ShapeResult {
   // a call that stands for a value the language reads directly (a JVM builder's fields)
-  const resolved = ctx.idx.lang.resolveCall?.(e, fn, ctx);
+  const resolved = resolveCallOf(e, fn, ctx);
   if (resolved?.expr.k === "dict") return shapeOf(resolved.expr, resolved.fn, ctx, depth + 1, dynamic);
   const name = e.fn.k === "attr" ? e.fn.name : e.fn.k === "name" ? e.fn.name : undefined;
   if (name && UNWRAP_METHODS.has(name) && e.fn.k === "attr") return shapeOf(e.fn.obj, fn, ctx, depth + 1, dynamic);

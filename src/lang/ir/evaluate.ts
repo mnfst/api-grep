@@ -7,6 +7,7 @@ import { injectedField, paramValue } from "./injected.js";
 import { argFor, dottedPath, type Arg, type CallExpr, type Expr, type FunctionDef } from "./model.js";
 import { bindingOfPath, classField, lookup, moduleMember, receiverClass, type Binding } from "./project.js";
 import { withSelf, withSubst, type IrCtx, type Subst } from "./raw.js";
+import { resolveCallOf } from "./resolve-call.js";
 import { scalarShape } from "./types.js";
 import { choose } from "../../resolve/choice.js";
 import { constantAt, deref, dictOf, dictValue, knownConstant, pickedEntry } from "./values.js";
@@ -252,7 +253,7 @@ function qualifiedPassthrough(call: CallExpr, names: Set<string>): boolean {
 }
 
 function evalCall(call: CallExpr, fn: FunctionDef, ctx: IrCtx, depth: number): Part[] {
-  const resolved = ctx.idx.lang.resolveCall?.(call, fn, ctx);
+  const resolved = resolveCallOf(call, fn, ctx);
   if (resolved) return markConst(evaluate(resolved.expr, resolved.fn, ctx, depth + 1));
   const name = calleeName(call);
   const pass = ctx.idx.lang.passthrough;

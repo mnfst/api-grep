@@ -52,6 +52,14 @@ describe("scan robustness", () => {
   });
 });
 
+describe("values defined from themselves", () => {
+  it("reads a Python name defined from itself (`line = json.loads(line)`) without overflowing the stack", async () => {
+    const r = await scanFixture("robustness/python-self-reference");
+    expect(at(r, "report.py", 14)).toMatchObject({ host: "hooks.example-chat.com", pathTemplate: "/services/notify", method: "POST" });
+    expect(r.diagnostics).toMatchObject({ skipped: [], droppedCalls: [], complete: true });
+  });
+});
+
 describe("files that are not code", () => {
   it("leaves out .ts files that are not TypeScript (Qt translations, video) instead of failing them", async () => {
     const warnings: string[] = [];
