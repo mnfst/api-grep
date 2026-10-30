@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { coverageRows, manifestDirs } from "../../coverage.js";
+import { coverageRows, manifestDirs, sendsNoRequest } from "../../coverage.js";
 import { relativePosix } from "../../files.js";
 import { sdkPackages } from "../../normalize/provider.js";
 import { limitDiagnostics } from "../../operation/limits.js";
@@ -176,6 +176,8 @@ function coverage(idx: ProjectIndex, rootDir: string, files: string[], scanned: 
     for (const p of mod.importPaths) {
       // the repository's own package of that name (`agents/` next to the code) is not the SDK
       if (idx.resolvePath(p, mod)) continue;
+      // a server, types or errors of an SDK (`mcp.server`, `botocore.exceptions`) send nothing
+      if (sendsNoRequest(lang.ecosystem, p.join("."))) continue;
       // `Sentry\Laravel\Integration` is sentry/sentry-laravel's, not sentry/sentry's: the longest root wins, a declared
       // package's first (firebase-admin's `com.google.firebase.auth` is not the undeclared Android firebase-auth's), and
       // of those the one the file's own module declares (Spring AI's `ChatClient` is the module's model starter's)
