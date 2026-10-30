@@ -14,6 +14,18 @@ describe("sdk coverage", () => {
     expect(Object.keys(byPkg)).toHaveLength(4);
   });
 
+  it("does not count an import of a part of an SDK that sends no request (a server, types, errors, settings)", async () => {
+    const r = await scanFixture("coverage-no-request");
+    expect(r.coverage!.sdks.map((s) => [s.package, s.status, s.importSites])).toEqual([
+      ["@modelcontextprotocol/sdk", "declared-not-imported", 0],
+      ["boto3", "ok", 1],
+      ["botocore", "declared-not-imported", 0],
+      ["mcp", "declared-not-imported", 0],
+      ["openai", "declared-not-imported", 0],
+    ]);
+    expect(coverageWarnings(r.coverage!)).toEqual([]);
+  });
+
   it("warns once per SDK whose calls are missing", async () => {
     const r = await scanFixture("coverage");
     expect(coverageWarnings(r.coverage!)).toEqual([

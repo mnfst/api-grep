@@ -639,6 +639,11 @@ dependencies aside), as crates.io names, a crate counting for the paths under it
   "declared": true, "imported": true, "importSites": 41, "calls": 0, "status": "unsupported" }
 ```
 
+A file importing only parts of an SDK that send no request is no import site of it: an MCP server
+(`mcp.server`, `fastmcp.FastMCP`, `@modelcontextprotocol/sdk/server/...`), types and errors (`openai.types`,
+`botocore.exceptions`), settings (`botocore.config`); the list is
+[`src/no-request-imports.json`](../src/no-request-imports.json).
+
 `ok` (registry and calls), `unsupported` (imported, no registry: its calls are missed),
 `imported-no-calls` (registry but no call: a wrapper, or a detection bug), `declared-not-imported`
 (probably unused). An agent library's requests (`new Agent({ model: openai("gpt-4o") })` of `@mastra/core`) count for

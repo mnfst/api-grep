@@ -425,7 +425,8 @@ requests as Conventional Commits (`fix:` patch, `feat:` minor, `feat!:` major); 
   parameter (`destructuredReceiver` in `src/detect/receiver.ts`), monorepo path aliases (above), AI SDK models from
   `customProvider`, wrappers, helpers and branches with one call per candidate provider (`src/detect/ai-sdk-model.ts`,
   `RawCall.alternatives`, `asCandidates` in `src/resolve/choice.ts`), imports used as types only left out of import
-  sites (`src/lang/typescript/type-imports.ts`) and boto3 DynamoDB / SES / SES v2 / SQS / SNS registries (Python) are
+  sites (`src/lang/typescript/type-imports.ts`), and so are imports of an SDK's parts that send no request (servers, types,
+  errors, settings: `src/no-request-imports.json`, `sendsNoRequest` in `src/coverage.ts`) and boto3 DynamoDB / SES / SES v2 / SQS / SNS registries (Python) are
   done. Left: builder chains on untyped parameters, Python clients a subclass sets for its base class's methods,
   LangChain's own modules (agents, tools: no request of their own).
 - Go: `net/http` (and go-retryablehttp, fhttp), Resty and the go-openai, openai-go, anthropic-sdk-go, genai and

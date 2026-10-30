@@ -1,0 +1,16 @@
+{
+  "$comment": "Parts of an SDK that send no request: a server, types, errors, settings. A file importing nothing else of the SDK is no import site of it in `coverage.sdks` (an MCP server, `from botocore.exceptions import ClientError`), so its row does not read `imported-no-calls`. By ecosystem: import paths as the code writes them (dotted for PyPI, module specifiers for npm), each covering the paths under it.",
+  "pypi": [
+    "mcp.server", "mcp.types", "mcp.shared",
+    "fastmcp.FastMCP", "fastmcp.Context", "fastmcp.server", "fastmcp.exceptions", "fastmcp.tools", "fastmcp.prompts", "fastmcp.resources", "fastmcp.utilities",
+    "botocore.exceptions", "botocore.config", "botocore.response", "botocore.auth", "botocore.awsrequest", "botocore.loaders", "botocore.configprovider", "botocore.regions", "botocore.credentials", "botocore.stub",
+    "boto3.dynamodb.conditions", "boto3.dynamodb.types", "boto3.s3.transfer",
+    "openai.types", "openai.OpenAIError", "openai.APIError", "openai.APIStatusError", "openai.APIConnectionError", "openai.APITimeoutError", "openai.RateLimitError", "openai.AuthenticationError", "openai.BadRequestError", "openai.NotFoundError", "openai.InternalServerError", "openai.NOT_GIVEN", "openai.NotGiven",
+    "anthropic.types", "anthropic.AnthropicError", "anthropic.APIError", "anthropic.APIStatusError", "anthropic.APIConnectionError", "anthropic.APITimeoutError", "anthropic.RateLimitError", "anthropic.AuthenticationError", "anthropic.BadRequestError", "anthropic.NotFoundError", "anthropic.InternalServerError", "anthropic.NOT_GIVEN", "anthropic.NotGiven",
+    "litellm.types", "litellm.exceptions", "litellm.integrations", "litellm.proxy",
+    "langchain.tools", "langchain.prompts", "langchain.schema", "langchain.text_splitter", "langchain.output_parsers", "langchain.memory", "langchain.callbacks", "langchain.docstore"
+  ],
+  "npm": [
+    "@modelcontextprotocol/sdk/server", "@modelcontextprotocol/sdk/types", "@modelcontextprotocol/sdk/shared", "@modelcontextprotocol/sdk/inMemory"
+  ]
+}

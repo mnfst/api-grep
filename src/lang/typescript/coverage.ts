@@ -1,6 +1,6 @@
 import path from "node:path";
 import { Node, SyntaxKind, type SourceFile } from "ts-morph";
-import { coverageRows, manifestDirs } from "../../coverage.js";
+import { coverageRows, manifestDirs, sendsNoRequest } from "../../coverage.js";
 import { AI_SDK_AGENTS, AI_SDK_PACKAGES } from "../../detect/ai-sdk.js";
 import { packageFromSpecifier, specifierOf } from "../../ast/origin.js";
 import type { Registry } from "../../detect/registry/index.js";
@@ -23,13 +23,14 @@ const NPM_SDKS = sdkPackages("npm");
 
 /**
  * Packages a file loads at runtime: import / export-from declarations (not `import type`, nor an import of an SDK whose
- * bindings are only used as types), `require()` and `import()`.
+ * bindings are only used as types, nor of a part of it that sends no request: `sendsNoRequest`), `require()` and
+ * `import()`.
  */
 export function importedPackages(sf: SourceFile): Set<string> {
   const specs: string[] = [];
   for (const d of [...sf.getImportDeclarations(), ...sf.getExportDeclarations()]) {
     const spec = specifierOf(d);
-    if (!spec || d.isTypeOnly()) continue;
+    if (!spec || d.isTypeOnly() || sendsNoRequest("npm", spec)) continue;
     const pkg = packageFromSpecifier(spec);
     if (pkg && NPM_SDKS.has(pkg) && Node.isImportDeclaration(d) && usedAsTypesOnly(d)) continue;
     specs.push(spec);
@@ -40,7 +41,7 @@ export function importedPackages(sf: SourceFile): Set<string> {
       const callee = call.getExpression();
       const arg = call.getArguments()[0];
       const loads = callee.getKind() === SyntaxKind.ImportKeyword || callee.getText() === "require";
-      if (loads && arg && Node.isStringLiteral(arg)) specs.push(arg.getLiteralValue());
+      if (loads && arg && Node.isStringLiteral(arg) && !sendsNoRequest("npm", arg.getLiteralValue())) specs.push(arg.getLiteralValue());
     }
   }
   return new Set(specs.map(packageFromSpecifier).filter((p): p is string => !!p));

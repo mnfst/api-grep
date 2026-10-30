@@ -1,6 +1,7 @@
 import path from "node:path";
 import { isInside } from "./files.js";
 import type { Call, Ecosystem, SdkCoverage } from "./report/schema.js";
+import noRequest from "./no-request-imports.json" with { type: "json" };
 
 export { sdkCoverage } from "./lang/typescript/coverage.js";
 
@@ -17,6 +18,17 @@ export interface CoverageInput {
   supported: (pkg: string) => boolean;
   /** Calls a package makes whose `sdk` names another (an agent library's, `sdk.package` being its model's provider). */
   extraCalls?: Map<string, number>;
+}
+
+const NO_REQUEST: Partial<Record<Ecosystem, string[]>> = { pypi: noRequest.pypi, npm: noRequest.npm };
+
+/**
+ * An import of a part of an SDK that sends no request (`mcp.server.fastmcp.FastMCP`, `botocore.exceptions.ClientError`,
+ * `@modelcontextprotocol/sdk/server/mcp.js`): not an import site of the SDK. `path` is dotted for PyPI, a module
+ * specifier for npm.
+ */
+export function sendsNoRequest(ecosystem: Ecosystem, path: string): boolean {
+  return (NO_REQUEST[ecosystem] ?? []).some((p) => path === p || (path.startsWith(p) && [".", "/"].includes(path[p.length]!)));
 }
 
 function statusOf(s: Omit<SdkCoverage, "status">): SdkCoverage["status"] {
