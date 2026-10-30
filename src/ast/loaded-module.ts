@@ -1,4 +1,5 @@
 import { Node, SyntaxKind, VariableDeclarationKind, type Expression, type VariableDeclaration } from "ts-morph";
+import { assignmentsTo } from "./assignments.js";
 import { guardedValue } from "./expr.js";
 import { identifierOrigin, packageFromSpecifier } from "./origin.js";
 
@@ -8,6 +9,7 @@ export interface LoadedModule {
 }
 
 const MAX_DEPTH = 4;
+const MEMO = new WeakMap<VariableDeclaration, LoadedModule | null>();
 
 /** `require("pkg")` / `import("pkg")` (awaited or not): the package and how much of it the value is. */
 function loaderCall(e: Expression): LoadedModule | undefined {
@@ -69,15 +71,19 @@ export function assignedModule(decl: VariableDeclaration): LoadedModule | undefi
   if (decl.getVariableStatement()?.getDeclarationKind() === VariableDeclarationKind.Const || !Node.isIdentifier(decl.getNameNode())) return undefined;
   const init = decl.getInitializer();
   if (init && !Node.isNullLiteral(guardedValue(init))) return undefined;
-  const name = decl.getName();
-  let found: LoadedModule | undefined;
-  for (const bin of decl.getSourceFile().getDescendantsOfKind(SyntaxKind.BinaryExpression)) {
+  const memo = MEMO.get(decl);
+  if (memo !== undefined) return memo ?? undefined;
+  let found: LoadedModule | null = null;
+  for (const bin of assignmentsTo(decl.getSourceFile(), decl.getName())) {
     const left = bin.getLeft();
-    if (bin.getOperatorToken().getKind() !== SyntaxKind.EqualsToken || !Node.isIdentifier(left) || left.getText() !== name) continue;
-    if (left.getSymbol()?.getDeclarations()[0] !== decl) continue;
+    if (bin.getOperatorToken().getKind() !== SyntaxKind.EqualsToken || left.getSymbol()?.getDeclarations()[0] !== decl) continue;
     const m = loadedModule(bin.getRight());
-    if (m && found && m.package !== found.package) return undefined;
-    found = found ?? m;
+    if (m && found && m.package !== found.package) {
+      found = null;
+      break;
+    }
+    found = found ?? m ?? null;
   }
-  return found;
+  MEMO.set(decl, found);
+  return found ?? undefined;
 }

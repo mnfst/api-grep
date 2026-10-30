@@ -1,5 +1,6 @@
 import { Node, SyntaxKind, VariableDeclarationKind, type CallExpression, type Expression, type Identifier, type VariableDeclaration } from "ts-morph";
 import type { Callee } from "../types.js";
+import { assignmentsIn } from "../ast/assignments.js";
 import { guardedValue, isStringLike } from "../ast/expr.js";
 import { isFunctionLike, returnsOf } from "../ast/function.js";
 import { declarationsOf, getProp, importedVariable, propertyValue, toObjectLiteral } from "../ast/object.js";
@@ -107,12 +108,10 @@ function identifierModels(id: Identifier, depth: number, kit: ModelKit): Models 
 /** `let model; if (a) model = openai(x); else model = anthropic(y)`: every value the file assigns the variable. */
 function assignedValues(decl: VariableDeclaration): Expression[] {
   if (decl.getVariableStatement()?.getDeclarationKind() === VariableDeclarationKind.Const || !Node.isIdentifier(decl.getNameNode())) return [];
-  const name = decl.getName();
   const scope = decl.getFirstAncestor((a) => isFunctionLike(a)) ?? decl.getSourceFile();
-  return scope.getDescendantsOfKind(SyntaxKind.BinaryExpression).flatMap((bin) => {
-    const left = bin.getLeft();
-    const assigns = bin.getOperatorToken().getKind() === SyntaxKind.EqualsToken && Node.isIdentifier(left) && left.getText() === name;
-    return assigns && declarationsOf(left)[0] === decl ? [bin.getRight()] : [];
+  return assignmentsIn(scope, decl.getName()).flatMap((bin) => {
+    const assigns = bin.getOperatorToken().getKind() === SyntaxKind.EqualsToken;
+    return assigns && declarationsOf(bin.getLeft())[0] === decl ? [bin.getRight()] : [];
   });
 }
 
