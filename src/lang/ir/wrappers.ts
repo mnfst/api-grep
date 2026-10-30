@@ -7,7 +7,7 @@ import { withSelf, withSubst, type IrCtx, type IrRaw, type Subst } from "./raw.j
 
 const MAX_INNER = 3;
 /** Wrappers between a call site and its HTTP call. */
-const MAX_WRAPPERS = 4;
+const MAX_WRAPPERS = 6;
 
 function wrapperName(fn: FunctionDef): string {
   return fn.cls ? `${fn.cls.name}.${fn.name}` : fn.name;

@@ -2520,6 +2520,18 @@ exports[`regression fixtures > python/wrappers/injected-client 1`] = `
 ]
 `;
 
+exports[`regression fixtures > python/wrappers/six-deep 1`] = `
+[
+  "grader.py:7 unknown POST /",
+  "grader.py:11 api.example-grader.com POST /v1{path} (wrapper:post)",
+  "grader.py:15 api.example-grader.com POST /v1/grade/{kind} (wrapper:submit>post)",
+  "grader.py:19 api.example-grader.com POST /v1/grade/math (wrapper:grade>submit>post)",
+  "grader.py:24 api.example-grader.com POST /v1/grade/math (wrapper:grade_math>grade>submit>post)",
+  "grader.py:29 api.example-grader.com POST /v1/grade/math (wrapper:score>grade_math>grade>submit>post)",
+  "grader.py:33 api.example-grader.com POST /v1/grade/math (wrapper:compute_score>score>grade_math>grade>submit>post)",
+]
+`;
+
 exports[`regression fixtures > python/wrappers/two-hop 1`] = `
 [
   "signed.py:5 unknown POST /",
