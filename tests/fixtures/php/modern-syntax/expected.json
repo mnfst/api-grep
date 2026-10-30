@@ -1,0 +1,6 @@
+{
+  "issue": "PHP 8.3 typed class constants and `readonly` before the visibility, which tree-sitter-php does not parse: repaired in place",
+  "calls": [
+    {"file": "Mailer.php", "line": 21, "provider": "api.example-mail.com"}
+  ]
+}
