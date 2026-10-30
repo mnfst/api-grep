@@ -9843,7 +9843,7 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
     "complete": true,
     "droppedCalls": [],
     "filesScanned": 8,
-    "filesSeen": 139,
+    "filesSeen": 141,
     "languages": {
       "html": {
         "filesScanned": 0,
@@ -9855,7 +9855,7 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
       },
       "typescript": {
         "filesScanned": 8,
-        "filesSeen": 121,
+        "filesSeen": 123,
       },
     },
     "skipped": [
@@ -10192,6 +10192,14 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
         "reason": "excluded",
       },
       {
+        "file": "proxied-clients/albums.ts",
+        "reason": "excluded",
+      },
+      {
+        "file": "proxied-clients/db.ts",
+        "reason": "excluded",
+      },
+      {
         "file": "react-context/assistant.tsx",
         "reason": "excluded",
       },
@@ -10385,7 +10393,7 @@ exports[`sdk > matches snapshot and key expectations 1`] = `
       },
     ],
     "skippedCounts": {
-      "excluded": 131,
+      "excluded": 133,
     },
     "unfollowed": [],
   },

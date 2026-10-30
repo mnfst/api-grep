@@ -418,7 +418,8 @@ requests as Conventional Commits (`fix:` patch, `feat:` minor, `feat!:` major); 
   unsupported on purpose: azure-identity (the token endpoint depends on the credential chain), `@ngrok/ngrok`
   (a tunnel, no HTTP API call), firebase_core, firebase_messaging, google_maps_flutter.
 - Supported SDKs imported with no call found (`coverage.sdks` `imported-no-calls`): TypeScript clients built behind a
-  guard (`guardedValue` in `src/ast/expr.ts`), SDKs re-exported by a project module (`reexportedPackage` /
+  guard (`guardedValue` in `src/ast/expr.ts`) or a `new Proxy(...)` (its target, or what a lazy handler's
+  `Reflect.get` reads: `proxiedValue`), SDKs re-exported by a project module (`reexportedPackage` /
   `moduleExportsPackage` in `src/ast/origin.ts`), SDK modules loaded on demand (`await import("pkg")` read as `require`;
   a `let` given `require("pkg").default` or a `.then` callback's module, `src/ast/loaded-module.ts`), class fields
   declared `= null` and set later, `window.<global>` script-tag clients, clients destructured from an untyped object
