@@ -1,0 +1,7 @@
+{
+  "issue": "Go 1.26 new(expr): files the grammar did not parse",
+  "calls": [
+    {"file": "forecast.go", "line": 24, "provider": "api.example-weather.com"},
+    {"file": "forecast.go", "line": 28, "provider": "api.example-weather.com"}
+  ]
+}

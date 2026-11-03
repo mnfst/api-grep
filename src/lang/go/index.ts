@@ -19,6 +19,7 @@ import sentryGo from "./registry/sentry-go.json" with { type: "json" };
 import a2aGo from "./registry/a2a-go.json" with { type: "json" };
 import a2aGoV2 from "./registry/a2a-go-v2.json" with { type: "json" };
 import goTelegramBot from "./registry/go-telegram-bot.json" with { type: "json" };
+import { repairGo } from "./repair.js";
 
 /**
  * Registries and client tables name Go import paths (`github.com/sashabaranov/go-openai`); the engine matches dotted
@@ -46,8 +47,7 @@ export const goLanguage: IrLanguage = {
   ecosystem: "go",
   grammar: "go",
   extensions: [".go"],
-  // the grammar wants a newline after the last declaration: a file without one parses once it is added (nothing moves)
-  repair: (text) => `${text}\n`,
+  repair: repairGo,
   excludes: GO_EXCLUDES,
   lower: lowerGo,
   // the files of a directory are one package: its types, functions and package-level names are shared
