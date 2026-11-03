@@ -9,7 +9,7 @@ are never silently missing. Raw HTTP calls to a provider's host are found in eve
 | language | packages with a registry | HTTP clients |
 |---|---|---|
 | TypeScript / JavaScript (npm) | 146 | `fetch`, `axios`, `got`, `ky`, `node http/https`, `jQuery`, `XMLHttpRequest`, `node-soap`, `AI SDK`, `Genkit`, `n8n / activepieces helpers`, `HTML forms` |
-| Python (PyPI) | 88 | `requests`, `httpx`, `aiohttp`, `urllib3`, `urllib`, `zeep` |
+| Python (PyPI) | 89 | `requests`, `httpx`, `aiohttp`, `urllib3`, `urllib`, `zeep` |
 | PHP (Composer) | 29 | `guzzle`, `laravel-http`, `symfony-http`, `wordpress`, `curl`, `php-stream`, `php-soap` |
 | Kotlin and Java (Maven) | 83 | `spring-rest`, `okhttp`, `java-http`, `ktor`, `spring-webclient`, `feign`, `retrofit`, `apache-httpclient`, `jaxrs-client`, `async-http-client`, `unirest`, `vertx-webclient` |
 | Go (modules) | 12 | `net-http`, `resty` |
@@ -57,7 +57,7 @@ are never silently missing. Raw HTTP calls to a provider's host are found in eve
 | fal | **`@fal-ai/client`**, **`@fal-ai/serverless-client`** | **`fal-client`** |  |  |  |  |  |
 | xAI | **`@ai-sdk/xai`** | `xai-sdk`, `langchain-xai` |  |  |  |  |  |
 | DeepSeek | **`@ai-sdk/deepseek`** | **`langchain-deepseek`** |  | **`org.springframework.ai:spring-ai-deepseek`**, **`org.springframework.ai:spring-ai-starter-model-deepseek`** |  |  |  |
-| Together AI | **`together-ai`**, **`@ai-sdk/togetherai`** | `together`, **`langchain-together`** |  |  |  |  |  |
+| Together AI | **`together-ai`**, **`@ai-sdk/togetherai`** | **`together`**, **`langchain-together`** |  |  |  |  |  |
 | Fireworks AI | **`@ai-sdk/fireworks`** | `fireworks-ai`, **`langchain-fireworks`** |  |  |  |  |  |
 | Perplexity | **`@ai-sdk/perplexity`** | `perplexityai`, `langchain-perplexity` |  |  |  |  |  |
 | Cerebras | **`@ai-sdk/cerebras`**, `@cerebras/cerebras_cloud_sdk` | `cerebras-cloud-sdk`, `langchain-cerebras` |  |  |  |  |  |

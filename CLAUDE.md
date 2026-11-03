@@ -374,7 +374,7 @@ requests as Conventional Commits (`fix:` patch, `feat:` minor, `feat!:` major); 
   `request({ method, url, body, qs })` through `methodFrom` and `queryProp`), and slack-bolt (Python: slack-sdk's methods
   under `client.` on `App` / `AsyncApp`, `src/lang/python/slack-bolt.ts`; a listener's `client` / `say` / `respond` /
   `context` parameters through the injection hook, from the decorator lowered as `FunctionDef.annotations`;
-  `context["client"]` by the registry's `itemMembers`), and `together-ai`, `cohere-ai` and `@elevenlabs/elevenlabs-js` /
+  `context["client"]` by the registry's `itemMembers`), and `together-ai` (npm) and `together` (PyPI), `cohere-ai` and `@elevenlabs/elevenlabs-js` /
   `elevenlabs` (TypeScript: Fern clients' keys sent in snake case by the registry's `wireCase`, request-object keys sent
   as query by `MethodSpec.queryKeys`, both in `src/resolve/wire-keys.ts`; `CohereClientV2.chat` keys a method of a
   class that is no instance name, tried before the instance names' `chat` in `candidateKeys`), and Brevo, EmailJS and

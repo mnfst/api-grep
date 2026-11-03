@@ -1827,11 +1827,11 @@ exports[`python: SDKs > reads clients, module-level APIs and keyword-argument bo
     "complete": true,
     "droppedCalls": [],
     "filesScanned": 3,
-    "filesSeen": 51,
+    "filesSeen": 53,
     "languages": {
       "python": {
         "filesScanned": 3,
-        "filesSeen": 51,
+        "filesSeen": 53,
       },
     },
     "skipped": [
@@ -1996,6 +1996,14 @@ exports[`python: SDKs > reads clients, module-level APIs and keyword-argument bo
         "reason": "excluded",
       },
       {
+        "file": "together/summarizer.py",
+        "reason": "excluded",
+      },
+      {
+        "file": "together/tuning.py",
+        "reason": "excluded",
+      },
+      {
         "file": "vertexai/copywriter.py",
         "reason": "excluded",
       },
@@ -2029,7 +2037,7 @@ exports[`python: SDKs > reads clients, module-level APIs and keyword-argument bo
       },
     ],
     "skippedCounts": {
-      "excluded": 48,
+      "excluded": 50,
     },
     "unfollowed": [],
   },

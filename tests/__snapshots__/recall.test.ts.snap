@@ -2365,6 +2365,21 @@ exports[`regression fixtures > python/sdk/telegram 1`] = `
 ]
 `;
 
+exports[`regression fixtures > python/sdk/together 1`] = `
+[
+  "summarizer.py:10 together POST /v1/chat/completions",
+  "summarizer.py:14 together POST /v1/embeddings",
+  "summarizer.py:18 together POST /v1/rerank",
+  "summarizer.py:22 together POST /v1/images/generations",
+  "summarizer.py:26 together POST /v1/completions",
+  "tuning.py:7 together POST /v1/fine-tunes",
+  "tuning.py:11 together GET /v1/fine-tunes/{id}",
+  "tuning.py:15 together POST /v1/batches",
+  "tuning.py:19 together GET /v1/files",
+  "tuning.py:23 together POST /v1/tci/execute",
+]
+`;
+
 exports[`regression fixtures > python/sdk/vertexai 1`] = `
 [
   "copywriter.py:12 google-vertex POST /v1/projects/lumen-press/locations/europe-west4/publishers/google/models/gemini-2.0-flash:generateContent",
