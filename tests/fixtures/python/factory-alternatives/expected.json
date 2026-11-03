@@ -1,0 +1,7 @@
+{
+  "issue": "a factory returning a fake or the real client: the real client's wrapper is expanded",
+  "calls": [
+    {"file": "billing.py", "line": 17, "provider": "api.example-billing.com"},
+    {"file": "billing.py", "line": 28, "provider": "api.example-billing.com"}
+  ]
+}

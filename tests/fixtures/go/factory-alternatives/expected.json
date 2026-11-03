@@ -1,0 +1,7 @@
+{
+  "issue": "a factory returning a mock or the HTTP client: the HTTP client's wrapper is expanded",
+  "calls": [
+    {"file": "gateway.go", "line": 23, "provider": "gw.example-console.com"},
+    {"file": "server.go", "line": 10, "provider": "gw.example-console.com"}
+  ]
+}

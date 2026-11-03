@@ -118,6 +118,13 @@ exports[`regression fixtures > go/a2a 1`] = `
 ]
 `;
 
+exports[`regression fixtures > go/factory-alternatives 1`] = `
+[
+  "gateway.go:23 gw.example-console.com GET /admin/keys",
+  "server.go:10 gw.example-console.com GET /admin/keys (wrapper:HTTPGateway.Keys)",
+]
+`;
+
 exports[`regression fixtures > go/negative 1`] = `[]`;
 
 exports[`regression fixtures > go/nethttp 1`] = `
@@ -1598,6 +1605,13 @@ exports[`regression fixtures > python/a2a-agents 1`] = `
   "other_frameworks.py:16 a2a POST / SendMessage",
   "other_frameworks.py:22 a2a POST / SendMessage",
   "other_frameworks.py:23 a2a POST / GetTask",
+]
+`;
+
+exports[`regression fixtures > python/factory-alternatives 1`] = `
+[
+  "billing.py:17 api.example-billing.com POST /v1/charges",
+  "billing.py:28 api.example-billing.com POST /v1/charges (wrapper:Billing.charge)",
 ]
 `;
 
