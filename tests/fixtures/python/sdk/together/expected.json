@@ -1,0 +1,15 @@
+{
+  "issue": "together registry (an SDK coverage.sdks listed as unsupported)",
+  "calls": [
+    {"file": "summarizer.py", "line": 10, "provider": "together"},
+    {"file": "summarizer.py", "line": 14, "provider": "together"},
+    {"file": "summarizer.py", "line": 18, "provider": "together"},
+    {"file": "summarizer.py", "line": 22, "provider": "together"},
+    {"file": "summarizer.py", "line": 26, "provider": "together"},
+    {"file": "tuning.py", "line": 7, "provider": "together"},
+    {"file": "tuning.py", "line": 11, "provider": "together"},
+    {"file": "tuning.py", "line": 15, "provider": "together"},
+    {"file": "tuning.py", "line": 19, "provider": "together"},
+    {"file": "tuning.py", "line": 23, "provider": "together"}
+  ]
+}

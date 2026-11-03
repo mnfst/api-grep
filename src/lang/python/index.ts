@@ -31,6 +31,7 @@ import googleCloudFirestore from "./registry/google-cloud-firestore.json" with {
 import googleGenai from "./registry/google-genai.json" with { type: "json" };
 import googleGenerativeai from "./registry/google-generativeai.json" with { type: "json" };
 import groq from "./registry/groq.json" with { type: "json" };
+import together from "./registry/together.json" with { type: "json" };
 import zhipuai from "./registry/zhipuai.json" with { type: "json" };
 import zaiSdk from "./registry/zai-sdk.json" with { type: "json" };
 import zaiSdkZhipu from "./registry/zai-sdk-zhipu.json" with { type: "json" };
@@ -137,6 +138,7 @@ export const PYTHON_REGISTRY = [
   posthog,
   mistralai,
   groq,
+  together,
   zhipuai,
   zaiSdk,
   zaiSdkZhipu,

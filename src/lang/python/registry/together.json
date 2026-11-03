@@ -1,0 +1,69 @@
+{
+  "$comment": "together-python: `client = Together(); client.chat.completions.create(model=..., messages=[...])`. 1.x is hand-written (base URL `https://api.together.xyz/v1`, `batches.create_batch(file_id, endpoint)`, `files.retrieve_content`, `fine_tuning.download`, `code_interpreter.run`); 2.x and later are Stainless clients (base URL `https://api.together.ai`, paths carry `/v1`, or `/v2` for videos). Keyword arguments are the JSON body, path ids are positional.",
+  "package": "together",
+  "imports": [
+    "together"
+  ],
+  "provider": "together",
+  "host": "api.together.ai",
+  "auth": "bearer",
+  "generatedFrom": "manual (checked against together 1.5.17 and 3.0.0 sources)",
+  "instance": {
+    "names": [
+      "Together",
+      "AsyncTogether",
+      "Client",
+      "AsyncClient"
+    ],
+    "urlArg": {
+      "Together": "kw:base_url",
+      "AsyncTogether": "kw:base_url",
+      "Client": "kw:base_url",
+      "AsyncClient": "kw:base_url"
+    }
+  },
+  "basePath": "/v1",
+  "builders": [
+    "with_raw_response",
+    "with_streaming_response",
+    "with_options"
+  ],
+  "methods": {
+    "chat.completions.create": {"method": "POST", "path": "/v1/chat/completions", "bodyKwargs": true},
+    "completions.create": {"method": "POST", "path": "/v1/completions", "bodyKwargs": true},
+    "embeddings.create": {"method": "POST", "path": "/v1/embeddings", "bodyKwargs": true},
+    "images.generate": {"method": "POST", "path": "/v1/images/generations", "bodyKwargs": true},
+    "rerank.create": {"method": "POST", "path": "/v1/rerank", "bodyKwargs": true},
+    "audio.speech.create": {"method": "POST", "path": "/v1/audio/speech", "bodyKwargs": true},
+    "audio.transcriptions.create": {"method": "POST", "path": "/v1/audio/transcriptions", "bodyKwargs": true, "encoding": "multipart"},
+    "audio.translations.create": {"method": "POST", "path": "/v1/audio/translations", "bodyKwargs": true, "encoding": "multipart"},
+    "audio.voices.list": {"method": "GET", "path": "/v1/voices"},
+    "videos.create": {"method": "POST", "path": "/v2/videos", "bodyKwargs": true},
+    "videos.retrieve": {"method": "GET", "path": "/v2/videos/{id}", "params": {"id": "arg:0"}},
+    "models.list": {"method": "GET", "path": "/v1/models"},
+    "files.upload": {"method": "POST", "path": "/v1/files", "bodyKwargs": true, "encoding": "multipart"},
+    "files.list": {"method": "GET", "path": "/v1/files"},
+    "files.retrieve": {"method": "GET", "path": "/v1/files/{id}", "params": {"id": "arg:0"}},
+    "files.retrieve_content": {"method": "GET", "path": "/v1/files/{id}/content", "params": {"id": "arg:0"}},
+    "files.content": {"method": "GET", "path": "/v1/files/{id}/content", "params": {"id": "arg:0"}},
+    "files.delete": {"method": "DELETE", "path": "/v1/files/{id}", "params": {"id": "arg:0"}},
+    "fine_tuning.create": {"method": "POST", "path": "/v1/fine-tunes", "bodyKwargs": true},
+    "fine_tuning.list": {"method": "GET", "path": "/v1/fine-tunes"},
+    "fine_tuning.retrieve": {"method": "GET", "path": "/v1/fine-tunes/{id}", "params": {"id": "arg:0"}},
+    "fine_tuning.delete": {"method": "DELETE", "path": "/v1/fine-tunes/{id}", "params": {"id": "arg:0"}},
+    "fine_tuning.cancel": {"method": "POST", "path": "/v1/fine-tunes/{id}/cancel", "params": {"id": "arg:0"}},
+    "fine_tuning.list_events": {"method": "GET", "path": "/v1/fine-tunes/{id}/events", "params": {"id": "arg:0"}},
+    "fine_tuning.list_checkpoints": {"method": "GET", "path": "/v1/fine-tunes/{id}/checkpoints", "params": {"id": "arg:0"}},
+    "fine_tuning.download": {"method": "GET", "path": "/v1/finetune/download", "queryKwargs": true},
+    "fine_tuning.content": {"method": "GET", "path": "/v1/finetune/download", "queryKwargs": true},
+    "fine_tuning.estimate_price": {"method": "POST", "path": "/v1/fine-tunes/estimate-price", "bodyKwargs": true},
+    "batches.create": {"method": "POST", "path": "/v1/batches", "bodyKwargs": true},
+    "batches.create_batch": {"method": "POST", "path": "/v1/batches", "fieldArgs": ["file_id", "endpoint"], "bodyKwargs": true},
+    "batches.retrieve": {"method": "GET", "path": "/v1/batches/{id}", "params": {"id": "arg:0"}},
+    "batches.get_batch": {"method": "GET", "path": "/v1/batches/{id}", "params": {"id": "arg:0"}},
+    "batches.list": {"method": "GET", "path": "/v1/batches"},
+    "batches.list_batches": {"method": "GET", "path": "/v1/batches"},
+    "code_interpreter.run": {"method": "POST", "path": "/v1/tci/execute", "bodyKwargs": true},
+    "batches.cancel": {"method": "POST", "path": "/v1/batches/{id}/cancel", "params": {"id": "arg:0"}}
+  }
+}
