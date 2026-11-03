@@ -770,7 +770,11 @@ run.
 It wants a separator after the last member of a class body closed on the same line (`companion object { const val X =
 1 }`): with one such body it inserts a hidden token (`allowHiddenErrors` accepts the tree), with two it gives up on the
 file. A file that does not parse is then read once more with a `;` in place of the space before each such `}`
-(`repair`, `src/lang/kotlin/repair.ts`): same length, so every position stays, kept only if it parses.
+(`repair`, `src/lang/kotlin/repair.ts`): same length, so every position stays, kept only if it parses. The same
+rewrite renames `opeN` each `open` that no declaration, modifier or annotation follows: the grammar reads `open` as
+the modifier where it is a name (`open(item)` or `open = true` starting a statement, a constructor parameter
+`open: () -> Unit`). Other soft keywords used as names at the start of a statement (`by`, `out`, `where`) and Kotlin
+2.1's `when` guards still make a file unreadable.
 
 **Out of scope by default:** `*.gradle.kts`, `buildSrc/`, `build-logic/`, `.gradle/`, test source sets (`src/test*`,
 `src/androidTest*`, `src/*Test`), `test/`, `tests/`, `*Test.kt`, `*Tests.kt`.

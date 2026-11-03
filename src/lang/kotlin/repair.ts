@@ -1,15 +1,19 @@
 /**
- * The Kotlin grammar wants a separator after the last member of a class body closed on the same line
- * (`companion object { const val X = 1 }`): it repairs one such body with a token it hides, and gives up on a file
- * with two. This rewrite turns the space before each `}` that ends a statement on its line into `;`, outside strings
- * and comments: the text keeps its length, so every position stays the same. The scan only uses it for a file that
- * does not parse as written, and only when the rewrite does.
+ * Rewrites of valid Kotlin the grammar does not parse, outside strings and comments; the text keeps its length, so every
+ * position stays the same. The scan only uses them for a file that does not parse as written, and only when the
+ * rewrite does:
+ * - the grammar wants a separator after the last member of a class body closed on the same line
+ *   (`companion object { const val X = 1 }`): it repairs one such body with a token it hides, and gives up on a file
+ *   with two. The space before each `}` that ends a statement on its line becomes `;`;
+ * - `open` is a modifier the grammar also reads as one where it is a name (`open(item)`, `open = true` at the start of
+ *   a statement, a constructor parameter `open: () -> Unit`): each `open` of the file that no declaration follows is
+ *   renamed `opeN`, the same in its declaration and its uses.
  */
 
 /** Code (its brace depth tells a string interpolation's `}` apart), a string or a raw string. */
 type Context = { kind: "code"; depth: number } | { kind: "str" } | { kind: "raw" };
 
-export function semicolonsBeforeBraces(text: string): string {
+export function repairKotlin(text: string): string {
   const out = text.split("");
   const stack: Context[] = [{ kind: "code", depth: 0 }];
   let i = 0;
@@ -33,6 +37,7 @@ function inCode(text: string, i: number, top: { depth: number }, stack: Context[
     stack.push({ kind: raw ? "raw" : "str" });
     return i + (raw ? 3 : 1);
   }
+  if (isWordStart(text, i)) return renameOpen(text, i, out);
   if (c === "{") top.depth++;
   if (c !== "}") return i + 1;
   if (top.depth === 0 && stack.length > 1) {
@@ -43,6 +48,28 @@ function inCode(text: string, i: number, top: { depth: number }, stack: Context[
   top.depth--;
   if (endsStatement(text, i)) out[i - 1] = ";";
   return i + 1;
+}
+
+/** What follows a modifier `open`: a declaration, another modifier or an annotation. */
+const DECLARES = new Set(["class", "fun", "val", "var", "constructor", "override", "inner", "data", "sealed", "enum", "annotation", "value", "abstract", "suspend", "operator", "infix", "inline", "tailrec", "external", "lateinit", "const", "public", "protected", "private", "internal", "expect", "actual", "interface", "object"]);
+
+const WORD = /[A-Za-z0-9_]/;
+
+function isWordStart(text: string, i: number): boolean {
+  return /[A-Za-z_]/.test(text[i]!) && (i === 0 || !(WORD.test(text[i - 1]!) || text[i - 1] === "`"));
+}
+
+/** Skips the word at `i`; an `open` that is a name, not a modifier, is written `opeN`. */
+function renameOpen(text: string, i: number, out: string[]): number {
+  let end = i;
+  while (end < text.length && WORD.test(text[end]!)) end++;
+  if (end - i !== 4 || !text.startsWith("open", i) || text[end] === "`") return end;
+  let j = end;
+  while (j < text.length && /\s/.test(text[j]!)) j++;
+  let next = j;
+  while (next < text.length && WORD.test(text[next]!)) next++;
+  if (text[j] !== "@" && !DECLARES.has(text.slice(j, next))) out[i + 3] = "N";
+  return end;
 }
 
 /** A space before `}` that follows code on the same line, other than an opening brace, a separator or a lambda arrow. */

@@ -1,0 +1,7 @@
+{
+  "issue": "Kotlin files with `open` as a name that the grammar did not parse",
+  "calls": [
+    {"file": "Drawer.kt", "line": 20, "provider": "api.example-notes.com"},
+    {"file": "Drawer.kt", "line": 26, "provider": "api.example-notes.com"}
+  ]
+}
