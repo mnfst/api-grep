@@ -10,7 +10,7 @@ import { jvmResolveCall } from "../jvm/lombok.js";
 import { JVM_INJECTION } from "../jvm/di/inject.js";
 import { refineConfigured } from "../jvm/spring-ai.js";
 import { lowerKotlin } from "./lower.js";
-import { semicolonsBeforeBraces } from "./repair.js";
+import { repairKotlin } from "./repair.js";
 
 export const KOTLIN_EXCLUDES = [
   ...SHARED_EXCLUDES,
@@ -33,7 +33,7 @@ export const kotlinLanguage: IrLanguage = {
   ecosystem: "maven",
   grammar: "kotlin",
   allowHiddenErrors: true,
-  repair: semicolonsBeforeBraces,
+  repair: repairKotlin,
   extensions: [".kt", ".kts"],
   excludes: KOTLIN_EXCLUDES,
   lower: lowerKotlin,

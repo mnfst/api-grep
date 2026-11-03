@@ -1322,6 +1322,13 @@ exports[`regression fixtures > kotlin/sdk/supabase 1`] = `
 ]
 `;
 
+exports[`regression fixtures > kotlin/soft-keywords 1`] = `
+[
+  "Drawer.kt:20 api.example-notes.com GET /v1/notes/{id}",
+  "Drawer.kt:26 api.example-notes.com GET /v1/drawer",
+]
+`;
+
 exports[`regression fixtures > kotlin/spring 1`] = `
 [
   "Builders.kt:18 inventory.example-shop.com GET /v1/stock/{sku}",

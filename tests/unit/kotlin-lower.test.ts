@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Expr, ModuleModel } from "../../src/lang/ir/model.js";
 import { lowerKotlin } from "../../src/lang/kotlin/lower.js";
-import { semicolonsBeforeBraces } from "../../src/lang/kotlin/repair.js";
+import { repairKotlin } from "../../src/lang/kotlin/repair.js";
 import { parserFor, syntaxError } from "../../src/lang/tree-sitter.js";
 
 async function lower(code: string): Promise<ModuleModel> {
@@ -132,17 +132,34 @@ describe("kotlin parsing", () => {
     const parser = await parserFor("kotlin");
     const one = "object B { fun f() {} }\n";
     const two = 'class A {\n  companion object { const val X = 1 }\n}\nclass C {\n  companion object { const val S = "a }" }\n}\n';
-    const trees = [one, two, semicolonsBeforeBraces(two), "class A { val y = }\n"].map((code) => parser.parse(code)!);
+    const trees = [one, two, repairKotlin(two), "class A { val y = }\n"].map((code) => parser.parse(code)!);
     try {
       expect(syntaxError(trees[0]!)).toBe("syntax error");
       expect(syntaxError(trees[0]!, true)).toBeUndefined();
       expect(syntaxError(trees[1]!, true)).toMatch(/^syntax error at line \d+$/);
       // the rewrite keeps every position and leaves strings, interpolations and separated statements alone
-      expect(semicolonsBeforeBraces(two)).toBe('class A {\n  companion object { const val X = 1;}\n}\nclass C {\n  companion object { const val S = "a }";}\n}\n');
+      expect(repairKotlin(two)).toBe('class A {\n  companion object { const val X = 1;}\n}\nclass C {\n  companion object { const val S = "a }";}\n}\n');
       expect(syntaxError(trees[2]!)).toBeUndefined();
       expect(syntaxError(trees[3]!, true)).toBe("syntax error at line 1");
       const untouched = 'list.map { x -> }\n/* { a } */ val c = \'}\' // { b }\nval t = "${s }"\nval r = """{ $x }"""\n';
-      expect(semicolonsBeforeBraces(untouched)).toBe(untouched);
+      expect(repairKotlin(untouched)).toBe(untouched);
+    } finally {
+      for (const t of trees) t.delete();
+      parser.delete();
+    }
+  });
+});
+
+describe("kotlin open as a name", () => {
+  it("renames an open that no declaration follows, outside strings and comments, keeping every position", async () => {
+    const code = 'open class A(\n  open: () -> Unit,\n) {\n  fun open() {}\n  fun b() {\n    open()\n    val s = "open" // open\n  }\n}\n@X open\nfun c() = `open`\n';
+    const fixed = repairKotlin(code);
+    expect(fixed).toBe('open class A(\n  opeN: () -> Unit,\n) {\n  fun opeN() {}\n  fun b() {\n    opeN()\n    val s = "open" // open\n  }\n}\n@X open\nfun c() = `open`\n');
+    const parser = await parserFor("kotlin");
+    const trees = [code, fixed].map((c) => parser.parse(c)!);
+    try {
+      expect(syntaxError(trees[0]!, true)).toMatch(/^syntax error at line \d+$/);
+      expect(syntaxError(trees[1]!, true)).toBeUndefined();
     } finally {
       for (const t of trees) t.delete();
       parser.delete();
