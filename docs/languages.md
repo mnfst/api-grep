@@ -956,7 +956,7 @@ the module the code imports (`github.com/openai/openai-go/v3`) and coverage coun
 **Out of scope by default:** `vendor/`, `testdata/`, `*_test.go`.
 
 **How the open issues apply:** #3 (no-crash scans: per-file parse and internal errors; a file ending without a newline
-is repaired), #4 (the same diagnostics as the other tree-sitter languages; parameters are typed, so one whose type names no
+is repaired, so is Go 1.26's `new(expr)`, which the grammar reads as `new(Type)` only: `new` of a value is blanked), #4 (the same diagnostics as the other tree-sitter languages; parameters are typed, so one whose type names no
 client is not an `injected-client`), #5
 (`tests/fixtures/go/**/expected.json` in the recall check, and a multi-package module checked by `tests/go.test.ts`),
 #6 and #7 (Go module paths per provider in `providers.json`, `ecosystem: "go"`), #8 (env reads, constants, struct

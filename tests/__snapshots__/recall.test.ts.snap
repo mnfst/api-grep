@@ -141,6 +141,13 @@ exports[`regression fixtures > go/nethttp 1`] = `
 ]
 `;
 
+exports[`regression fixtures > go/new-expression 1`] = `
+[
+  "forecast.go:24 api.example-weather.com POST /v2/forecasts",
+  "forecast.go:28 api.example-weather.com GET /v2/alerts",
+]
+`;
+
 exports[`regression fixtures > go/provider-tables 1`] = `
 [
   "proxy.go:28 groq POST /openai/v1/chat/completions",
