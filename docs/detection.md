@@ -106,7 +106,8 @@ escapes, magics and cells of another language are left out.
 Python keyword arguments are SDK bodies (`client.chat.completions.create(model=..., messages=...)`).
 Clients are followed through module variables and imports, `self.client = OpenAI()` in any method,
 annotated parameters and locals (`client: OpenAI`, `db: Client = ctx.db`), factories that return a
-client (one of several SDKs' clients, also a field set to either: the one with the method called), names an
+client (one of several SDKs' clients, also a field set to either: the one with the method called; one of several
+project classes, a fake or the real client: each one's method expanded as a wrapper), names an
 `except ImportError:` fallback sets to `None`, `@property` / `@cached_property` clients,
 dataclass `default_factory` fields, FastAPI `Depends(...)` parameters, `x or OpenAI()` defaults and subclasses of a
 client class; `asyncio.to_thread(client.messages.create, ...)`, `run_in_executor` with `functools.partial` and a literal

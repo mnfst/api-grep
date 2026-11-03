@@ -230,7 +230,9 @@ dependencies (`client: OpenAI = Depends(get_client)`, typed or not: what the dep
 listeners (`@app.event(...)` / `@app.command(...)`... on an `App` / `AsyncApp`: the `client`, `say`, `respond`, `context`
 and `args` parameters bolt injects by name, read on the app; decorators are lowered as the function's `annotations`), and
 factories and fields holding one of several SDKs' clients (`return Anthropic() if claude else OpenAI()`,
-`self._client` set to either in `__init__` branches: the client whose registry has the method called), and names an
+`self._client` set to either in `__init__` branches: the client whose registry has the method called; instances of
+several project classes, `return FakeBilling()` or `Billing()`, each one's method expanded as a wrapper, in every
+tree-sitter language), and names an
 `except ImportError:` fallback sets to `None` (still the import). A field set in several places gives a body value any
 of its values (`self.model = model or "a"` in one branch, `"b"` in another). A method run by a standard helper is that
 call: `asyncio.to_thread(client.messages.create, model=m)`, `loop.run_in_executor(None, functools.partial(fn, ...))`,

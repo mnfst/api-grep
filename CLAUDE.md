@@ -388,7 +388,7 @@ requests as Conventional Commits (`fix:` patch, `feat:` minor, `feat!:` major); 
   over `src/lang/python/msgraph-segments.json`, `RequestConfiguration` query by `resolveCall`, `src/lang/python/msgraph.ts`).
   Python reads `asyncio.to_thread` / `run_in_executor` / `functools.partial` / literal `getattr` as the call they make
   (`src/lang/python/lower-calls.ts`), `@property` clients, FastAPI `Depends` (`src/lang/python/depends.ts`, the
-  `injection` hook) and factories returning one of several SDKs' clients (`Chain.alternatives`); TypeScript follows
+  `injection` hook) and factories returning one of several SDKs' clients (`Chain.alternatives`; instances of several project classes too, each one's method a wrapper candidate, `detectIn` in `src/lang/ir/detect.ts`); TypeScript follows
   lazily assigned `let` clients (`src/ast/assigned.ts`).
 - SDKs `coverage.sdks` listed as unsupported: registries for `@notionhq/client`, `@vercel/blob`, `firebase-admin` (npm:
   Firestore method-form references read by `src/resolve/ref-path.ts`, the `receiver` param source), `googleapis` and

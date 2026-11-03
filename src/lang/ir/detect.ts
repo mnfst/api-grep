@@ -51,6 +51,13 @@ function alternativeSdk(chain: Chain, call: CallExpr, fn: FunctionDef, ctx: IrCt
   return undefined;
 }
 
+/** Project functions the alternatives of a method's chain run, other than the chain's own. */
+function alternativeMethods(chain: Chain): FunctionDef[] {
+  const own = chain.root.kind === "function" ? chain.root.fn : undefined;
+  const fns = (chain.alternatives ?? []).flatMap((a) => (a.root.kind === "function" && a.segs.length === 0 && a.root.fn !== own ? [a.root.fn] : []));
+  return [...new Set(fns)];
+}
+
 const URL_NAME = /url|uri|href|endpoint|path|link|route/i;
 const URL_TEXT = /^(?:https?:)?\/\/|^\//;
 const SENDING = new Set(["post", "put", "patch", "delete", "request", "send"]);
@@ -103,6 +110,8 @@ export function detectIn(fn: FunctionDef, ctx: IrCtx): IrDetected {
     }
     if (chain.root.kind === "function" && chain.segs.length === 0) {
       out.candidates.push({ call, fn, target: chain.root.fn, ...(chain.overloaded ? { overloaded: true } : {}) });
+      // the same method of the other classes the receiver may be (a mock or the real client): each may be a wrapper
+      for (const alt of alternativeMethods(chain)) out.candidates.push({ call, fn, target: alt });
       continue;
     }
     if (chain.overloads) {

@@ -153,13 +153,19 @@ function memberOfClass(cls: ClassDef, name: string, isInstance: boolean, ctx: Ir
   return isInstance ? { root: { kind: "field", name }, segs: [] } : UNKNOWN;
 }
 
+/** `m`, the member `name` of `c`, with that member of each of `c`'s alternatives. */
+function withMembers(m: Chain, c: Chain, name: string, ctx: IrCtx, depth: number, from?: FunctionDef): Chain {
+  if (!c.alternatives) return m;
+  return { ...m, alternatives: [...(m.alternatives ?? []), ...c.alternatives.map((a) => member(a, name, ctx, depth, from))] };
+}
+
 /** A member of a value; `from` (the code reading it) sees the extension functions in its scope (Kotlin, #86). */
 function member(c: Chain, name: string, ctx: IrCtx, depth: number, from?: FunctionDef): Chain {
   const ext = from && (c.root.kind !== "instance" || !classMethod(c.root.cls, name, ctx.idx)) ? extensionFor(c, name, from, ctx) : undefined;
   if (ext) return { root: { kind: "function", fn: ext }, segs: [] };
   if (c.segs.length === 0) {
     if (c.root.kind === "module") return bindingChain(moduleMember(c.root.mod, name, ctx.idx), name, ctx, depth + 1);
-    if (c.root.kind === "instance") return memberOfClass(c.root.cls, name, true, ctx, depth);
+    if (c.root.kind === "instance") return withMembers(memberOfClass(c.root.cls, name, true, ctx, depth), c, name, ctx, depth, from);
     if (c.root.kind === "class") return memberOfClass(c.root.cls, name, false, ctx, depth);
   }
   return { ...c, segs: [...c.segs, { name }], ...(c.alternatives ? { alternatives: c.alternatives.map((a) => member(a, name, ctx, depth, from)) } : {}) };
@@ -203,13 +209,19 @@ function factoryResult(target: FunctionDef, call: CallExpr, fn: FunctionDef, ctx
   return found.length === 0 ? UNKNOWN : withAlternatives(found);
 }
 
+/** An instance of a project class, not yet a member of it. */
+const isProjectInstance = (c: Chain): boolean => c.root.kind === "instance" && c.segs.length === 0;
+
+const sameRoot = (a: Chain, b: Chain): boolean => a.root.kind === "instance" && b.root.kind === "instance" && a.root.cls === b.root.cls && a.segs.length === b.segs.length;
+
 /**
  * The first of several values (a factory's returns, a field's assignments), the clients among the others kept as
- * its `alternatives`: the method called on it tells which SDK's it is.
+ * its `alternatives`: the method called on it tells which SDK's it is. Instances of other project classes are kept
+ * too (`return mock.New()` or `http.New(...)`): the wrapper each one's method is may send what the first's does not.
  */
 function withAlternatives(found: Chain[]): Chain {
   const first = found[0]!;
-  const others = first.root.kind === "external" ? found.slice(1).filter((c) => c.root.kind === "external") : [];
+  const others = first.root.kind === "external" || isProjectInstance(first) ? found.slice(1).filter((c) => c.root.kind === first.root.kind && !sameRoot(c, first)) : [];
   return others.length > 0 ? { ...first, alternatives: [...(first.alternatives ?? []), ...others] } : first;
 }
 
@@ -320,6 +332,6 @@ export function calleeChain(call: CallExpr, fn: FunctionDef, ctx: IrCtx): Chain 
   // an overloaded method: the one the arguments fit, else not known
   const options = overloadsFor(c.root.fn, call, fn, ctx);
   const target = options.length === 1 ? options[0]! : undefined;
-  if (target) return { root: { kind: "function", fn: target }, segs: [], ...(target !== c.root.fn ? { overloaded: true } : {}) };
+  if (target) return { root: { kind: "function", fn: target }, segs: [], ...(target !== c.root.fn ? { overloaded: true } : {}), ...(c.alternatives ? { alternatives: c.alternatives } : {}) };
   return options.length > 1 ? { ...UNKNOWN, overloads: options } : UNKNOWN;
 }
