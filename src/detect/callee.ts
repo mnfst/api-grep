@@ -55,11 +55,17 @@ const SCRIPT_TAG_GLOBALS: Record<string, string> = { axios: "axios", $: "jquery"
 const GLOBAL_OBJECTS = new Set(["window", "globalThis", "self"]);
 /** Platform globals a project without the DOM / Node types does not declare. */
 const PLATFORM_GLOBALS = new Set(["fetch", "XMLHttpRequest"]);
+/**
+ * Functions Nuxt and Nitro import into every file by themselves, declared only in the generated (and unscanned)
+ * `.nuxt/` types: `$fetch` is ofetch's, `useFetch` and `useLazyFetch` Nuxt's.
+ */
+const AUTO_IMPORTS: Record<string, string> = { $fetch: "ofetch", useFetch: "nuxt", useLazyFetch: "nuxt" };
 
 function undeclared(root: Expression, chain: string[]): Callee | undefined {
   const name = root.getText();
   const pkg = Object.hasOwn(SCRIPT_TAG_GLOBALS, name) ? SCRIPT_TAG_GLOBALS[name] : undefined;
   if (pkg) return { package: pkg, importedName: "*", chain };
+  if (Object.hasOwn(AUTO_IMPORTS, name)) return { package: AUTO_IMPORTS[name], importedName: name, chain };
   return PLATFORM_GLOBALS.has(name) ? { global: name, chain } : undefined;
 }
 

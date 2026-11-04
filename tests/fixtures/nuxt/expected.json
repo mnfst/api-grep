@@ -1,0 +1,13 @@
+{
+  "calls": [
+    {"file": "Planner.vue", "line": 4, "provider": "internal"},
+    {"file": "Planner.vue", "line": 5, "provider": "internal"},
+    {"file": "Planner.vue", "line": 6, "provider": "internal"},
+    {"file": "Planner.vue", "line": 9, "provider": "internal"},
+    {"file": "Weather.vue", "line": 4, "provider": "api.example-harbor.com"},
+    {"file": "tides.ts", "line": 4, "provider": "tides.example-harbor.com"},
+    {"file": "tides.ts", "line": 5, "provider": "tides.example-harbor.com"},
+    {"file": "notify.post.ts", "line": 4, "provider": "hooks.example-harbor.com"},
+    {"file": "imported.ts", "line": 3, "provider": "search.example-harbor.com"}
+  ]
+}

@@ -1415,6 +1415,20 @@ exports[`regression fixtures > negatives/stub-throws 1`] = `[]`;
 
 exports[`regression fixtures > negatives/test-files 1`] = `[]`;
 
+exports[`regression fixtures > nuxt 1`] = `
+[
+  "imported.ts:3 search.example-harbor.com GET /v1/search",
+  "notify.post.ts:4 hooks.example-harbor.com POST /notify",
+  "Planner.vue:4 internal GET /api/plans",
+  "Planner.vue:5 internal GET /api/plans/{id}",
+  "Planner.vue:6 internal GET /api/members",
+  "Planner.vue:9 internal POST /api/plans",
+  "tides.ts:4 tides.example-harbor.com GET /v1/stations",
+  "tides.ts:5 tides.example-harbor.com GET /v1/stations/{id}",
+  "Weather.vue:4 api.example-harbor.com GET /v2/forecast",
+]
+`;
+
 exports[`regression fixtures > php/graphql 1`] = `
 [
   "StoreClient.php:23 api.example-store.com POST /graphql GetProduct",
