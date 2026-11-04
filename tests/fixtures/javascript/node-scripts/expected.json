@@ -1,0 +1,16 @@
+{
+  "calls": [
+    {"file": "harbor.js", "line": 7, "provider": "api.example-harbor.com"},
+    {"file": "harbor.js", "line": 17, "provider": "api.example-harbor.com"},
+    {"file": "harbor.js", "line": 18, "provider": "api.example-harbor.com"},
+    {"file": "harbor.js", "line": 19, "provider": "api.example-harbor.com"},
+    {"file": "lighthouse.js", "line": 7, "provider": "api.example-lighthouse.io"},
+    {"file": "lighthouse.js", "line": 17, "provider": "api.example-lighthouse.io"},
+    {"file": "lighthouse.js", "line": 18, "provider": "api.example-lighthouse.io"},
+    {"file": "lighthouse.js", "line": 19, "provider": "api.example-lighthouse.io"},
+    {"file": "pier.js", "line": 7, "provider": "pier.example-docks.net"},
+    {"file": "pier.js", "line": 17, "provider": "pier.example-docks.net"},
+    {"file": "pier.js", "line": 18, "provider": "pier.example-docks.net"},
+    {"file": "pier.js", "line": 19, "provider": "pier.example-docks.net"}
+  ]
+}

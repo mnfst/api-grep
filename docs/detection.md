@@ -44,7 +44,9 @@ path aliases of the file's own package in a monorepo: a file whose nearest `tsco
 the scan's reads that one's `paths` and `baseUrl` (`apps/api`'s `@/*` is `apps/api/src/*`, `apps/web`'s its own); a
 solution config of `references` only (`{ "files": [], "references": [...] }`) reads the aliases its referenced configs
 agree on. A browser module's path from the web root (`import { api } from "/common/api.js"`) resolves from the
-nearest directory above the importing file that has that path, within the scanned repository.
+nearest directory above the importing file that has that path, within the scanned repository. A file starting with a server runtime's `#!` line (`#!/usr/bin/env node`, bun, deno,
+tsx) is a module of its own even without `import`, `export` or `require`, as Node runs it: its top-level names are not
+shared with other scripts the way a browser page's are.
 
 Builder SDKs report one call per request: `supabase.from("tasks").select().eq("id", id).single()`
 is a `GET /rest/v1/tasks` at the start of the chain (filters and `.single()` are not extra calls),
