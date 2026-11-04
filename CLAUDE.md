@@ -272,7 +272,8 @@ requests as Conventional Commits (`fix:` patch, `feat:` minor, `feat!:` major); 
   `pubspec.yaml` feeds coverage under `ecosystem: "pub"`.
 - `src/normalize/providers.json`: provider ids, hosts, and SDK packages per ecosystem (`npm`, `pypi`, `composer`, `maven`,
   `go` as module paths, `cargo` as crates.io names, `pub` as pub.dev names).
-- `src/server/`: `api-grep serve`. `app.ts` routes and authenticates (`API_GREP_TOKEN`), one scan at a time. Each
+- `src/server/`: `api-grep serve`. `app.ts` routes and authenticates (`API_GREP_TOKEN`), one scan at a time; `listener.ts` serves HTTP/1.1 and h2c
+  on one port (Cloud Run's `--use-http2` lifts its 32 MiB HTTP/1 request cap). Each
   request runs two children through `child.ts` (own process group, deadline, minimal env, no git): the hidden
   `unpack` command (`unpack.ts` over `archive.ts`: files and directories only, limits, strict) and `scan --json`
   (`run-scan.ts`). `src/version.ts`: the version plus `+<API_GREP_BUILD>`.

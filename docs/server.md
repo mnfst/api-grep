@@ -22,6 +22,10 @@ Errors are JSON, `{ "error": { "code", "message" } }`: `400` bad query, `401` mi
 over a limit, `415` not `application/gzip`, `422` not a readable archive or an unsafe entry, `429` a scan is already
 running (one at a time; `Retry-After` is set), `500` the scan failed, `504` the scan timed out.
 
+The port speaks HTTP/1.1 and cleartext HTTP/2 (h2c with prior knowledge), told apart by a connection's first bytes.
+Behind Cloud Run, HTTP/1 requests are capped at 32 MiB; deploy with `--use-http2` to send larger archives (up to
+`API_GREP_MAX_ARCHIVE_MB`).
+
 An archive with a single top-level directory (`git archive --prefix`, a GitHub tarball) is scanned from that
 directory. The archive is untrusted: only regular files and directories are unpacked (no link, device or `.git`),
 an absolute or `..` path or a corrupt archive fails the request, and nothing of it stays on disk after the answer.

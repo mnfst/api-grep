@@ -1,10 +1,10 @@
 import { mkdir, mkdtemp, readdir, rm, stat } from "node:fs/promises";
-import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { toolVersion } from "../version.js";
 import { createHandler, type ScanQuery, type Scanner } from "./app.js";
+import { dualProtocolServer } from "./listener.js";
 import { type Limits, serverConfig } from "./config.js";
 import { runScan } from "./run-scan.js";
 import { unpackInChild } from "./unpack.js";
@@ -84,7 +84,7 @@ export async function serve(flags: { host?: string; port?: number }, cli: string
   const log = (line: string): void => void process.stdout.write(`${new Date().toISOString()} ${line}\n`);
   const inflight = new Set<Promise<unknown>>();
   const handler = createHandler(config, tracked(archiveScanner(cli, config.limits), inflight), log);
-  const server = createServer((req, res) => void handler(req, res));
+  const { server, closeAll } = dualProtocolServer((req, res) => void handler(req, res));
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
     server.listen(config.port, config.host, () => resolve());
@@ -92,7 +92,7 @@ export async function serve(flags: { host?: string; port?: number }, cli: string
   log(`api-grep ${toolVersion()} listening on http://${address(server.address() as AddressInfo)}${config.token ? "" : " (no token: loopback only)"}`);
   const stop = (): void => {
     server.close();
-    server.closeAllConnections();
+    closeAll();
     const grace = new Promise((resolve) => setTimeout(resolve, STOP_GRACE_MS).unref());
     void Promise.race([Promise.all(inflight), grace]).then(() => process.exit(0));
   };
