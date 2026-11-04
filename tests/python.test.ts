@@ -132,6 +132,7 @@ describe("python: diagnostics and coverage", () => {
     expect(r.diagnostics?.unfollowed).toEqual([
       { file: "provider.py", line: 10, reason: "injected-client", expr: "this.session.post" },
       { file: "provider.py", line: 17, reason: "injected-fetch", expr: "deps.fetch_upstream" },
+      { file: "provider.py", line: 30, reason: "injected-client", expr: "client.get" },
     ]);
     expect(at(r, "provider.py", 13)).toMatchObject({ client: "requests", provider: "mistral" });
   });

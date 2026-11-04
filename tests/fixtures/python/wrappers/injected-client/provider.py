@@ -19,3 +19,12 @@ def call_upstream(deps, url: str):
 
 def lookup(cache, url: str):
     return cache.get(url)
+
+
+def field_type(field):
+    # a PDF dictionary's name keys (pypdf), not paths
+    return field.get("/FT"), field.get("/_States_", [])
+
+
+def status(client):
+    return client.get("/v1/status")

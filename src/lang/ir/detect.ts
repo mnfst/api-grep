@@ -63,6 +63,8 @@ const URL_TEXT = /^(?:https?:)?\/\/|^\//;
 const SENDING = new Set(["post", "put", "patch", "delete", "request", "send"]);
 const READING = new Set(["get", "head", "options", "stream"]);
 const FETCH_NAME = /fetch|request|http/i;
+/** `field.get("/FT")`: a PDF dictionary's name key (pypdf, PyMuPDF), not a path. */
+const PDF_NAME = /^\/[A-Z_][A-Za-z_]*$/;
 
 /** A literal or template URL (strong), or a value named like one (weak). */
 function urlLike(e: Expr | undefined): "strong" | "weak" | undefined {
@@ -95,7 +97,7 @@ function unfollowedCall(call: CallExpr, fn: FunctionDef, chain: Chain): IrUnfoll
   const verb = chain.segs[0]!.name;
   // `deps.fetch_upstream(url)`: a fetch function handed over in an object
   if (!SENDING.has(verb) && !READING.has(verb)) return FETCH_NAME.test(verb) ? { call, fn, reason: "injected-fetch", expr } : undefined;
-  const ok = SENDING.has(verb) || like === "strong";
+  const ok = SENDING.has(verb) || (like === "strong" && !(first?.k === "str" && PDF_NAME.test(first.v)));
   return ok ? { call, fn, reason: "injected-client", expr } : undefined;
 }
 
