@@ -831,6 +831,15 @@ exports[`regression fixtures > javascript/node-request 1`] = `
 ]
 `;
 
+exports[`regression fixtures > javascript/root-absolute 1`] = `
+[
+  "api.js:5 api.example-forecast.com GET /v2{path}",
+  "api.js:9 api.example-forecast.com GET /v2{path} (wrapper:apiFetch)",
+  "page.js:3 api.example-forecast.com GET /v2/stations (wrapper:fetchJson>apiFetch)",
+  "page.js:6 api.example-forecast.com POST /v2/alerts (wrapper:apiFetch)",
+]
+`;
+
 exports[`regression fixtures > javascript/runtime-models 1`] = `
 [
   "providers.js:12 anthropic POST /v1/messages",

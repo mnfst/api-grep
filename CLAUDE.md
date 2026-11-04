@@ -59,7 +59,8 @@ requests as Conventional Commits (`fix:` patch, `feat:` minor, `feat!:` major); 
   merged in single-project order; `checker-budget.ts` drops a project's checker after a fixed count of types or
   instantiations (never on the heap: a report depends on the input only), and before a batch builds its calls once
   detection made a quarter of that (`batched.ts`); `src/module-resolution.ts` resolves imports
-  without keeping every path tried, each file with the path aliases of its own monorepo package
+  without keeping every path tried (a browser module's `/x/y.js` from the nearest directory above that has it:
+  `src/root-absolute.ts`, the file graph too), each file with the path aliases of its own monorepo package
   (`src/nested-aliases.ts`: the `paths` / `baseUrl` of the nearest tsconfig when it is not the scan's, or those the
   configs of a `references`-only solution config agree on; the file graph does the same). A scan of the public eval fits in a 2 GB heap (`pnpm eval` runs with it).
 - Tree-sitter languages (Python, PHP, Kotlin, Java, Go, Rust, Dart): `src/lang/<lang>/lower*.ts` turns the syntax tree into the IR of `src/lang/ir/model.ts`; the

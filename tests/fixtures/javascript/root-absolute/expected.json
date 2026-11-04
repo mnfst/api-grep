@@ -1,0 +1,6 @@
+{
+  "calls": [
+    {"file": "page.js", "line": 3, "provider": "api.example-forecast.com"},
+    {"file": "page.js", "line": 6, "provider": "api.example-forecast.com"}
+  ]
+}

@@ -1,4 +1,5 @@
 import { ts, type ResolutionHostFactory } from "ts-morph";
+import { resolveRootAbsolute } from "./root-absolute.js";
 
 /** The import, export, `require` and `import()` strings of a file, in the order the checker resolves them. */
 function usagesOf(file: ts.SourceFile): Map<string, ts.StringLiteralLike[]> {
@@ -44,11 +45,14 @@ export function leanResolutionWith(optionsFor?: (file: string) => ts.CompilerOpt
           seen.set(name, k + 1);
           const usage = usages.get(name)?.[k];
           const mode = usage && containingSourceFile ? ts.getModeForUsageLocation(containingSourceFile, usage, opts) : undefined;
-          const r = ts.resolveModuleName(name, containingFile, opts, host, cache, redirectedReference, mode) as Resolution;
-          // the cache keeps this object: dropping the lists here drops them there
-          delete r.failedLookupLocations;
-          delete r.affectingLocations;
-          return r.resolvedModule;
+          const resolve = (spec: string, from: string): ts.ResolvedModuleFull | undefined => {
+            const r = ts.resolveModuleName(spec, from, opts, host, cache, redirectedReference, mode) as Resolution;
+            // the cache keeps this object: dropping the lists here drops them there
+            delete r.failedLookupLocations;
+            delete r.affectingLocations;
+            return r.resolvedModule;
+          };
+          return resolve(name, containingFile) ?? resolveRootAbsolute(name, containingFile, resolve);
         });
       },
     };
