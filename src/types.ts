@@ -42,6 +42,8 @@ export interface InstanceInfo {
   kind: "call" | "new";
   chain: string[];
   args: Expression[];
+  /** A local factory's parameters, as its call passes them: `createAxios({ baseURL })` returning `axios.create(config)`. */
+  factoryArgs?: Subst;
 }
 
 export interface Callee {

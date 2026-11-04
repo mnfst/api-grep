@@ -2,6 +2,7 @@ import { Node, type CallExpression, type Expression, type NewExpression } from "
 import type { Callee, EvalCtx, RawCall } from "../types.js";
 import { getProp, toObjectLiteral } from "../ast/object.js";
 import { exportedChain, factoryOptions, isNamedImport } from "./callee.js";
+import { instanceCtx } from "./factory-args.js";
 
 const VERBS = new Set(["get", "post", "put", "patch", "head", "delete"]);
 const PKGS: Record<string, RawCall["client"]> = { got: "got", ky: "ky", "ky-universal": "ky" };
@@ -32,12 +33,12 @@ export function detectGotKy(node: CallExpression | NewExpression, callee: Callee
     node,
     client,
     urlExpr: args[0],
-    baseUrlExpr: getProp(opts, "prefixUrl", ctx) ?? getProp(instOpts, "prefixUrl", ctx),
+    baseUrlExpr: getProp(opts, "prefixUrl", ctx) ?? getProp(instOpts, "prefixUrl", instanceCtx(callee, ctx)),
     impliedMethod: verb?.toUpperCase(),
     methodExpr: verb ? undefined : getProp(opts, "method", ctx),
     queryExpr: getProp(opts, "searchParams", ctx),
     headersExpr: getProp(opts, "headers", ctx),
-    instanceHeadersExpr: getProp(instOpts, "headers", ctx),
+    instanceHeadersExpr: getProp(instOpts, "headers", instanceCtx(callee, ctx)),
     optionsExpr: opts,
     ...pickBody(opts, ctx),
   };

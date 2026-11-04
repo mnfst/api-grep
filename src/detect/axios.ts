@@ -3,6 +3,7 @@ import type { Callee, EvalCtx, RawCall } from "../types.js";
 import { isStringLike, unwrap } from "../ast/expr.js";
 import { getProp, toObjectLiteral } from "../ast/object.js";
 import { exportedChain, factoryOptions, isNamedImport } from "./callee.js";
+import { instanceCtx } from "./factory-args.js";
 
 const VERBS = new Set(["get", "delete", "head", "options", "post", "put", "patch"]);
 const WITH_BODY = new Set(["post", "put", "patch"]);
@@ -17,13 +18,13 @@ function fromConfig(node: CallExpression, cfg: Expression | undefined, callee: C
     node,
     client: "axios",
     urlExpr: getProp(cfg, "url", ctx),
-    baseUrlExpr: getProp(cfg, "baseURL", ctx) ?? getProp(instCfg, "baseURL", ctx),
+    baseUrlExpr: getProp(cfg, "baseURL", ctx) ?? getProp(instCfg, "baseURL", instanceCtx(callee, ctx)),
     methodExpr: getProp(cfg, "method", ctx),
     bodyExpr: getProp(cfg, "data", ctx),
     bodyKey: "data",
     queryExpr: getProp(cfg, "params", ctx),
     headersExpr: getProp(cfg, "headers", ctx),
-    instanceHeadersExpr: getProp(instCfg, "headers", ctx),
+    instanceHeadersExpr: getProp(instCfg, "headers", instanceCtx(callee, ctx)),
     optionsExpr: cfg,
   };
   if (cfg && !toObjectLiteral(cfg, ctx)) raw.optionsOpaque = true;
@@ -38,13 +39,13 @@ function fromVerb(node: CallExpression, verb: string, args: Expression[], callee
     node,
     client: "axios",
     urlExpr: args[0],
-    baseUrlExpr: getProp(cfg, "baseURL", ctx) ?? getProp(instCfg, "baseURL", ctx),
+    baseUrlExpr: getProp(cfg, "baseURL", ctx) ?? getProp(instCfg, "baseURL", instanceCtx(callee, ctx)),
     impliedMethod: verb.toUpperCase(),
     bodyExpr: hasBody ? args[1] : getProp(cfg, "data", ctx),
     bodyKey: "data",
     queryExpr: getProp(cfg, "params", ctx),
     headersExpr: getProp(cfg, "headers", ctx),
-    instanceHeadersExpr: getProp(instCfg, "headers", ctx),
+    instanceHeadersExpr: getProp(instCfg, "headers", instanceCtx(callee, ctx)),
     optionsExpr: cfg,
   };
 }

@@ -1,0 +1,1 @@
+{ "name": "openai", "version": "4.0.0-fork", "main": "src/index.ts" }

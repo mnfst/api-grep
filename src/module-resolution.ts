@@ -1,5 +1,6 @@
 import { ts, type ResolutionHostFactory } from "ts-morph";
 import { resolveRootAbsolute } from "./root-absolute.js";
+import type { WorkspacePackages } from "./workspace-packages.js";
 
 /** The import, export, `require` and `import()` strings of a file, in the order the checker resolves them. */
 function usagesOf(file: ts.SourceFile): Map<string, ts.StringLiteralLike[]> {
@@ -21,9 +22,10 @@ type Resolution = ts.ResolvedModuleWithFailedLookupLocations & { failedLookupLoc
  * (`failedLookupLocations`, for watch mode): in a repository scanned without node_modules that is hundreds of
  * megabytes of paths per project (#68). Results are the same: `ts.resolveModuleName` with the mode of each import and
  * a resolution cache, whose entries lose those lists once read. `optionsFor` gives a file the path aliases of its own
- * package in a monorepo (`nested-aliases.ts`); each set of options has a cache of its own.
+ * package in a monorepo (`nested-aliases.ts`); each set of options has a cache of its own. `workspaces` resolves the
+ * repository's own packages imported by name (`workspace-packages.ts`).
  */
-export function leanResolutionWith(optionsFor?: (file: string) => ts.CompilerOptions | undefined): ResolutionHostFactory {
+export function leanResolutionWith(optionsFor?: (file: string) => ts.CompilerOptions | undefined, workspaces?: WorkspacePackages): ResolutionHostFactory {
   return (host, getCompilerOptions) => {
     const cwd = host.getCurrentDirectory?.() ?? process.cwd();
     const shared = ts.createModuleResolutionCache(cwd, (f) => f, getCompilerOptions());
@@ -52,7 +54,7 @@ export function leanResolutionWith(optionsFor?: (file: string) => ts.CompilerOpt
             delete r.affectingLocations;
             return r.resolvedModule;
           };
-          return resolve(name, containingFile) ?? resolveRootAbsolute(name, containingFile, resolve);
+          return resolve(name, containingFile) ?? resolveRootAbsolute(name, containingFile, resolve) ?? workspaces?.resolve(name, resolve);
         });
       },
     };

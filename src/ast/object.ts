@@ -101,6 +101,10 @@ export function toObjectLiteral(expr: Expression | undefined, ctx: EvalCtx = {},
   if (memo !== u) return toObjectLiteral(memo, ctx, depth + 1);
   if (Node.isCallExpression(u)) return toObjectLiteral(frozenArg(u) ?? foundEntry(u, ctx, depth), ctx, depth + 1);
   if (Node.isElementAccessExpression(u)) return toObjectLiteral(tableEntry(u, ctx, depth), ctx, depth + 1);
+  // `config ?? {}`: the object given, else the default
+  if (Node.isBinaryExpression(u) && ["??", "||"].includes(u.getOperatorToken().getText())) {
+    return toObjectLiteral(u.getLeft(), ctx, depth + 1) ?? toObjectLiteral(u.getRight(), ctx, depth + 1);
+  }
   if (Node.isPropertyAccessExpression(u)) return toObjectLiteral(getProp(u.getExpression(), u.getName(), ctx, depth + 1), ctx, depth + 1);
   if (Node.isIdentifier(u)) {
     for (const decl of declarationsOf(u)) {

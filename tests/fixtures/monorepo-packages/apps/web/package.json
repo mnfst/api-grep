@@ -1,0 +1,1 @@
+{ "name": "@lantern/web", "dependencies": { "@lantern/http": "0.3.0", "openai": "4.0.0-fork" } }
