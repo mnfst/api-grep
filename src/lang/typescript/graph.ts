@@ -1,6 +1,7 @@
 import path from "node:path";
 import { ts } from "ts-morph";
 import { realPath } from "../../files.js";
+import { resolveRootAbsolute } from "../../root-absolute.js";
 import { factsOf, NO_FACTS, words, type FileFacts } from "./facts.js";
 
 /**
@@ -146,7 +147,8 @@ class Graph {
     const cache = nested ? this.cacheFor(nested) : this.cache;
     for (const spec of facts.specifiers) {
       for (const mode of this.modes) {
-        const r = ts.resolveModuleName(spec, file, options, this.host, cache, undefined, mode).resolvedModule;
+        const resolve = (name: string, from: string) => ts.resolveModuleName(name, from, options, this.host, cache, undefined, mode).resolvedModule;
+        const r = resolve(spec, file) ?? resolveRootAbsolute(spec, file, resolve);
         if (r && !r.isExternalLibraryImport) out.add(r.resolvedFileName);
       }
     }

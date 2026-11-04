@@ -43,7 +43,8 @@ without the package's types installed, the written annotation is traced to its i
 path aliases of the file's own package in a monorepo: a file whose nearest `tsconfig.json` / `jsconfig.json` is not
 the scan's reads that one's `paths` and `baseUrl` (`apps/api`'s `@/*` is `apps/api/src/*`, `apps/web`'s its own); a
 solution config of `references` only (`{ "files": [], "references": [...] }`) reads the aliases its referenced configs
-agree on.
+agree on. A browser module's path from the web root (`import { api } from "/common/api.js"`) resolves from the
+nearest directory above the importing file that has that path, within the scanned repository.
 
 Builder SDKs report one call per request: `supabase.from("tasks").select().eq("id", id).single()`
 is a `GET /rest/v1/tasks` at the start of the chain (filters and `.single()` are not extra calls),
