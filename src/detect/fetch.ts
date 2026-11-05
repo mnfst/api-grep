@@ -6,7 +6,7 @@ import { exportedChain } from "./callee.js";
 import { insideFetchOverride, readsLocalData } from "./fetch-filters.js";
 import { writtenType } from "./type-annotation.js";
 
-const FETCH_PKGS = new Set(["node-fetch", "cross-fetch", "isomorphic-fetch", "isomorphic-unfetch", "unfetch", "whatwg-fetch", "undici", "@whatwg-node/fetch", "ofetch"]);
+const FETCH_PKGS = new Set(["node-fetch", "cross-fetch", "isomorphic-fetch", "isomorphic-unfetch", "unfetch", "whatwg-fetch", "undici", "@whatwg-node/fetch"]);
 const GLOBAL_OBJECTS = new Set(["globalThis", "window", "self"]);
 
 function isFetchCallee(c: Callee): boolean {
@@ -16,7 +16,6 @@ function isFetchCallee(c: Callee): boolean {
   if (c.package && FETCH_PKGS.has(c.package)) {
     const ch = exportedChain(c);
     if (c.package === "undici") return ch.length === 1 && ch[0] === "fetch";
-    if (c.package === "ofetch") return ch.length <= 1 && (ch[0] === undefined || ch[0] === "ofetch" || ch[0] === "$fetch");
     return ch.length === 0 || (ch.length === 1 && (ch[0] === "fetch" || ch[0] === "default"));
   }
   return false;

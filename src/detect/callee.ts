@@ -8,6 +8,7 @@ import { declarationsOf, getProp, memberFunction } from "../ast/object.js";
 import { identifierOrigin, packageFromSpecifier, packageOfType } from "../ast/origin.js";
 import { memoValue } from "../ast/react.js";
 import type { Callee, InstanceInfo } from "../types.js";
+import { autoImported } from "./auto-imports.js";
 import { cacheRead, cachedClients } from "./client-cache.js";
 import { factoryArgsOf, withFactoryArgs } from "./factory-args.js";
 import { functionCallee } from "./fn-value.js";
@@ -60,7 +61,7 @@ function undeclared(root: Expression, chain: string[]): Callee | undefined {
   const name = root.getText();
   const pkg = Object.hasOwn(SCRIPT_TAG_GLOBALS, name) ? SCRIPT_TAG_GLOBALS[name] : undefined;
   if (pkg) return { package: pkg, importedName: "*", chain };
-  return PLATFORM_GLOBALS.has(name) ? { global: name, chain } : undefined;
+  return autoImported(name, chain) ?? (PLATFORM_GLOBALS.has(name) ? { global: name, chain } : undefined);
 }
 
 /** `require("stripe")` used in place: `require("stripe")(key)`, `require("axios").get(url)`. */

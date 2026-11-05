@@ -8,6 +8,7 @@ import { detectFetch } from "./fetch.js";
 import { detectFramework } from "./framework.js";
 import { detectGenkit } from "./genkit.js";
 import { detectGotKy } from "./got-ky.js";
+import { detectOfetch } from "./ofetch.js";
 import { detectJquery } from "./jquery.js";
 import { detectNodeHttp } from "./node-http.js";
 import { detectNodeSoap } from "./node-soap.js";
@@ -42,6 +43,7 @@ const DETECTORS: readonly Detector[] = [
   (node, callee) => detectGenkit(node, callee),
   (node, callee, _registry, ctx) => detectNodeSoap(node, callee, ctx),
   (node, callee, _registry, ctx) => detectFetch(node, callee, ctx),
+  (node, callee, _registry, ctx) => detectOfetch(node, callee, ctx),
   (node, callee, _registry, ctx) => detectAxios(node, callee, ctx),
   (node, callee, _registry, ctx) => detectJquery(node, callee, ctx),
   (node, callee, _registry, ctx) => detectXhr(node, callee, ctx),
