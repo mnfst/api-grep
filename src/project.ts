@@ -10,6 +10,7 @@ import { COMPONENT_EXTENSIONS, isComponent, parseComponent } from "./lang/html/c
 import { parseHtml, type HtmlDoc } from "./lang/html/extract.js";
 import { ownScopeText } from "./lang/typescript/runtime-script.js";
 import { readRoot, tsconfigFor, type TsconfigChoice } from "./tsconfig.js";
+import { WorkspacePackages } from "./workspace-packages.js";
 
 export { readEnvHints, type LeftOut } from "./lang/files.js";
 
@@ -79,6 +80,8 @@ export interface Scope {
   options: ts.CompilerOptions;
   /** The path aliases of the monorepo packages under the tsconfig of the scan. */
   aliases: NestedAliases;
+  /** The repository's own packages, imported by name. */
+  workspaces: WorkspacePackages;
   /** HTML pages in scope: their forms and CDN scripts (inline scripts become source files of a batch). */
   html: Map<string, HtmlDoc>;
   envHints: Record<string, string>;
@@ -240,13 +243,14 @@ export function scopeOf(opts: LoadOptions): Scope {
   const options = compilerOptionsOf(choice, languages);
   const root = readRoot(dir);
   const aliases = new NestedAliases(options, choice.bound ?? root, tsconfig && path.resolve(tsconfig));
-  return { dir, root, opts, tsconfig, files, options, aliases, ...readPages(dir, files), envHints: readEnvHints(dir) };
+  const workspaces = new WorkspacePackages(root, files);
+  return { dir, root, opts, tsconfig, files, options, aliases, workspaces, ...readPages(dir, files), envHints: readEnvHints(dir) };
 }
 
 /** Some files of the scope in a project of their own, with what they import. */
 export function loadBatch(scope: Scope, files: string[]): Loaded {
   const { dir, opts, tsconfig } = scope;
-  const resolutionHost = leanResolutionWith((f) => scope.aliases.optionsFor(f));
+  const resolutionHost = leanResolutionWith((f) => scope.aliases.optionsFor(f), scope.workspaces);
   const project = new Project({ resolutionHost, fileSystem: new BoundedFileSystem(scope.root), compilerOptions: scope.options });
   const unreadable = addFiles(project, dir, files, scope.html);
   if (tsconfig) {

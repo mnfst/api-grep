@@ -9,6 +9,7 @@ import { identifierOrigin, packageFromSpecifier, packageOfType } from "../ast/or
 import { memoValue } from "../ast/react.js";
 import type { Callee, InstanceInfo } from "../types.js";
 import { cacheRead, cachedClients } from "./client-cache.js";
+import { factoryArgsOf, withFactoryArgs } from "./factory-args.js";
 import { functionCallee } from "./fn-value.js";
 import { heldValue, hookValues, namedValue } from "./held.js";
 import { injectedFunctions } from "./injected-fn.js";
@@ -125,14 +126,15 @@ function calledFunction(inner: Callee): FunctionLike | undefined {
  * holding the client, whose property the caller reads (`const { client } = await providers.online.make()`, where
  * `make` returns `{ client, session }`).
  */
-function factoryReturn(inner: Callee, chain: string[], depth: number): Callee | undefined {
+function factoryReturn(inner: Callee, chain: string[], depth: number, call?: CallExpression | NewExpression): Callee | undefined {
   const fn = depth <= MAX_DEPTH ? calledFunction(inner) : undefined;
   if (!fn?.getBody?.()) return undefined;
+  const factoryArgs = factoryArgsOf(fn, call);
   // a factory returning one of several packages' clients (`await import("@vendor/bedrock-sdk")` on one path): an API
   // SDK the providers know is preferred to a package they do not, which stays the answer when no such SDK follows
   let unknown: Callee | undefined;
   for (const expr of nestedReturnsOf(fn)) {
-    const c = returnedCallee(expr, chain, depth);
+    const c = withFactoryArgs(returnedCallee(expr, chain, depth), factoryArgs);
     if (!c) continue;
     if (!c.package || NPM_SDKS.has(c.package)) return c;
     unknown ??= c;
@@ -184,7 +186,7 @@ function instanceCallee(init: CallExpression | NewExpression, chain: string[], d
   const handed = depth <= MAX_DEPTH ? (hookCallee(init, chain, depth) ?? injectedCallee(init, chain, depth)) : undefined;
   if (handed) return handed;
   const inner = describeCallee(init, depth + 1);
-  const viaFactory = factoryReturn(inner, chain, depth);
+  const viaFactory = factoryReturn(inner, chain, depth, init);
   if (viaFactory) return viaFactory;
   return {
     package: inner.package,

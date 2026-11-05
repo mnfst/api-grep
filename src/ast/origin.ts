@@ -161,13 +161,15 @@ function fromRequire(sym: MorphSymbol, decl: Node): IdentOrigin | undefined {
   const arg = (init as CallExpression).getArguments()[0];
   if (!arg || !Node.isStringLiteral(arg)) return undefined;
   const pkg = packageFromSpecifier(arg.getLiteralValue());
+  const target = sym.isAlias() ? sym.getAliasedSymbol()?.getDeclarations()[0] : undefined;
   if (!pkg) {
     const reexported = sym.isAlias() ? (reexportedPackage(sym) ?? moduleExportsPackage(arg, decl)) : undefined;
     if (reexported) return reexported;
     // `const { github } = require("./client")`: the checker links the name to its definition in the project
-    const target = sym.isAlias() ? sym.getAliasedSymbol()?.getDeclarations()[0] : undefined;
     return target && isProjectDecl(target) ? { kind: "local", decl: target } : undefined;
   }
+  // a package of the repository required by name (`workspace-packages.ts`): its definition, as for an import
+  if (target && isProjectDecl(target)) return { kind: "local", decl: target };
   const importedName = Node.isBindingElement(decl) ? (decl.getPropertyNameNode()?.getText() ?? decl.getName()) : dynamic ? "*" : "default";
   return { kind: "package", package: pkg, importedName };
 }
