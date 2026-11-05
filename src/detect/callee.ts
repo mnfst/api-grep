@@ -8,6 +8,7 @@ import { declarationsOf, getProp, memberFunction } from "../ast/object.js";
 import { identifierOrigin, packageFromSpecifier, packageOfType } from "../ast/origin.js";
 import { memoValue } from "../ast/react.js";
 import type { Callee, InstanceInfo } from "../types.js";
+import { autoImported } from "./auto-imports.js";
 import { cacheRead, cachedClients } from "./client-cache.js";
 import { factoryArgsOf, withFactoryArgs } from "./factory-args.js";
 import { functionCallee } from "./fn-value.js";
@@ -55,18 +56,12 @@ const SCRIPT_TAG_GLOBALS: Record<string, string> = { axios: "axios", $: "jquery"
 const GLOBAL_OBJECTS = new Set(["window", "globalThis", "self"]);
 /** Platform globals a project without the DOM / Node types does not declare. */
 const PLATFORM_GLOBALS = new Set(["fetch", "XMLHttpRequest"]);
-/**
- * Functions Nuxt and Nitro import into every file by themselves, declared only in the generated (and unscanned)
- * `.nuxt/` types: `$fetch` is ofetch's, `useFetch` and `useLazyFetch` Nuxt's.
- */
-const AUTO_IMPORTS: Record<string, string> = { $fetch: "ofetch", useFetch: "nuxt", useLazyFetch: "nuxt" };
 
 function undeclared(root: Expression, chain: string[]): Callee | undefined {
   const name = root.getText();
   const pkg = Object.hasOwn(SCRIPT_TAG_GLOBALS, name) ? SCRIPT_TAG_GLOBALS[name] : undefined;
   if (pkg) return { package: pkg, importedName: "*", chain };
-  if (Object.hasOwn(AUTO_IMPORTS, name)) return { package: AUTO_IMPORTS[name], importedName: name, chain };
-  return PLATFORM_GLOBALS.has(name) ? { global: name, chain } : undefined;
+  return autoImported(name, chain) ?? (PLATFORM_GLOBALS.has(name) ? { global: name, chain } : undefined);
 }
 
 /** `require("stripe")` used in place: `require("stripe")(key)`, `require("axios").get(url)`. */
