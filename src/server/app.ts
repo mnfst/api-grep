@@ -69,7 +69,10 @@ function send(res: ServerResponse, status: number, body: string, headers: Record
   res.end(body);
 }
 
-/** An error answer. A body left unread closes the connection, so a refused upload is not read to its end. */
+/**
+ * An error answer. A body left unread closes the connection (HTTP/2: resets the stream, as a `connection` header is
+ * not allowed there), so a refused upload is not read to its end.
+ */
 function sendError(req: IncomingMessage, res: ServerResponse, err: unknown, log: (line: string) => void): number {
   const e = err instanceof HttpError ? err : new HttpError(500, "internal_error", "internal error");
   if (!(err instanceof HttpError)) log(`internal error: ${err instanceof Error ? err.name : "unknown"}`);
@@ -77,7 +80,7 @@ function sendError(req: IncomingMessage, res: ServerResponse, err: unknown, log:
     res.destroy();
     return e.status;
   }
-  const close: Record<string, string> = req.complete ? {} : { connection: "close" };
+  const close: Record<string, string> = req.complete || req.httpVersionMajor >= 2 ? {} : { connection: "close" };
   send(res, e.status, JSON.stringify({ error: { code: e.code, message: e.message } }), { ...e.headers, ...close });
   if (!req.complete) res.on("finish", () => req.destroy());
   return e.status;
@@ -127,7 +130,9 @@ export function createHandler(config: ServerConfig, scanner: Scanner, log: (line
     const url = new URL(req.url ?? "/", "http://localhost");
     let status = 200;
     try {
-      if (!config.token && !loopbackHost(req.headers.host)) {
+      // HTTP/2 names the host in `:authority`
+      const host = req.headers.host ?? (req.headers as Record<string, string | undefined>)[":authority"];
+      if (!config.token && !loopbackHost(host)) {
         throw new HttpError(403, "forbidden_host", "without a token, the server only answers requests addressed to localhost");
       }
       if (url.pathname === "/v1/health") {
