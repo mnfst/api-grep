@@ -8,6 +8,7 @@ import { NestedAliases } from "./nested-aliases.js";
 import { globMatcher, languageFiles, leftOutFiles, readEnvHints, SHARED_EXCLUDES, type LeftOut } from "./lang/files.js";
 import { COMPONENT_EXTENSIONS, isComponent, parseComponent } from "./lang/html/components.js";
 import { parseHtml, type HtmlDoc } from "./lang/html/extract.js";
+import { ownScopeText } from "./lang/typescript/runtime-script.js";
 import { readRoot, tsconfigFor, type TsconfigChoice } from "./tsconfig.js";
 
 export { readEnvHints, type LeftOut } from "./lang/files.js";
@@ -178,7 +179,9 @@ function addFiles(project: Project, dir: string, files: string[], html: Map<stri
   for (const f of files) {
     try {
       const doc = html.get(f);
-      if (!doc) project.addSourceFileAtPath(f);
+      const own = !doc && head(f, 2)?.toString() === "#!" ? ownScopeText(f, readFileSync(f, "utf8")) : undefined;
+      if (own !== undefined) project.createSourceFile(f, own, { overwrite: true });
+      else if (!doc) project.addSourceFileAtPath(f);
       else if (doc.script) project.createSourceFile(f, doc.script, { overwrite: true, scriptKind: isComponent(f) ? ts.ScriptKind.TS : ts.ScriptKind.JS });
     } catch (err) {
       unreadable.push(unreadableFile(dir, f, err));

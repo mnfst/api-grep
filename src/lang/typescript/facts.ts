@@ -1,5 +1,6 @@
 import { ts } from "ts-morph";
 import { isComponent } from "../html/components.js";
+import { checkerModule, runsOnServerRuntime } from "./runtime-script.js";
 
 /** What a file tells about the files it can see: what it imports and what it adds to the global scope. */
 export interface FileFacts {
@@ -21,8 +22,6 @@ export interface FileFacts {
 }
 
 export const NO_FACTS: FileFacts = { specifiers: [], references: [], typeRefs: [], ambient: [], globals: [], universal: false };
-
-const JS = /\.(?:[cm]?jsx?|html?)$/i;
 
 /** What the pre-processor does not read: JSDoc `import("x")` types and `@import` tags, template literal specifiers. */
 const MORE_IMPORTS = [/\bimport\s*\(\s*["'`]([^"'`\n]+)["'`]\s*\)/g, /\brequire\s*\(\s*`([^`$\n]+)`\s*\)/g, /@import\b[^\n]*?\bfrom\s*["']([^"'\n]+)["']/g];
@@ -50,27 +49,13 @@ function declaredNames(statements: readonly ts.Statement[], out: string[]): void
   }
 }
 
-/**
- * A JavaScript file without `import` / `export` that calls `require(x)` is a CommonJS module for the checker: its
- * declarations stay in the file. Any other script shares them with every file (a wrong "script" only merges more).
- */
-function isCommonJs(sf: ts.SourceFile): boolean {
-  let found = false;
-  const visit = (n: ts.Node): void => {
-    if (found) return;
-    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === "require" && n.arguments.length === 1) found = true;
-    else ts.forEachChild(n, visit);
-  };
-  visit(sf);
-  return found;
-}
-
 /** Global names and `declare module` blocks of a parsed file. */
 function scopeFacts(sf: ts.SourceFile, file: string): Pick<FileFacts, "ambient" | "globals" | "universal"> {
   const ambient: string[] = [];
   const globals: string[] = [];
   let universal = false;
-  const isModule = ts.isExternalModule(sf) || (JS.test(file) && isCommonJs(sf));
+  // a Node script is a module whatever it holds: the checker reads it so too (`runtime-script.ts`)
+  const isModule = checkerModule(sf, file) || runsOnServerRuntime(sf.text);
   if (!isModule) {
     declaredNames(sf.statements, globals);
     universal = sf.statements.some((s) => ts.isInterfaceDeclaration(s) || (ts.isModuleDeclaration(s) && ts.isIdentifier(s.name)));

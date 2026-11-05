@@ -831,6 +831,23 @@ exports[`regression fixtures > javascript/node-request 1`] = `
 ]
 `;
 
+exports[`regression fixtures > javascript/node-scripts 1`] = `
+[
+  "harbor.js:7 api.example-harbor.com DYNAMIC /v2{path}",
+  "harbor.js:17 api.example-harbor.com GET /v2/items (wrapper:api)",
+  "harbor.js:18 api.example-harbor.com GET /v2/items/{id} (wrapper:api)",
+  "harbor.js:19 api.example-harbor.com POST /v2/items (wrapper:api)",
+  "lighthouse.js:7 api.example-lighthouse.io DYNAMIC /api{path}",
+  "lighthouse.js:17 api.example-lighthouse.io GET /api/items (wrapper:api)",
+  "lighthouse.js:18 api.example-lighthouse.io GET /api/items/{id} (wrapper:api)",
+  "lighthouse.js:19 api.example-lighthouse.io POST /api/items (wrapper:api)",
+  "pier.js:7 pier.example-docks.net DYNAMIC /v1{path}",
+  "pier.js:17 pier.example-docks.net GET /v1/items (wrapper:api)",
+  "pier.js:18 pier.example-docks.net GET /v1/items/{id} (wrapper:api)",
+  "pier.js:19 pier.example-docks.net POST /v1/items (wrapper:api)",
+]
+`;
+
 exports[`regression fixtures > javascript/root-absolute 1`] = `
 [
   "api.js:5 api.example-forecast.com GET /v2{path}",
