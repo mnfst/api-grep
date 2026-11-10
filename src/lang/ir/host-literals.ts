@@ -26,7 +26,14 @@ export type TestRanges = Array<[start: number, end: number]>;
  * a log's text, a link's value). Comments are not string nodes; a string inside another's interpolation is read as
  * part of the outer one; strings in `tests` are not read.
  */
-export function collectHostLiterals(root: SyntaxNode, language: Language, file: string, hosts: HostLiterals, tests: TestRanges = []): void {
+export function collectHostLiterals(
+  root: SyntaxNode,
+  language: Language,
+  file: string,
+  hosts: HostLiterals,
+  tests: TestRanges = [],
+  lineOf: (line: number) => number = (line) => line,
+): void {
   const types = STRING_NODES[language];
   if (!types || root.endIndex > MAX_SOURCE_CHARS) return;
   let end = -1;
@@ -37,6 +44,6 @@ export function collectHostLiterals(root: SyntaxNode, language: Language, file: 
     while (t < tests.length && tests[t]![1] <= n.startIndex) t++;
     if (t < tests.length && tests[t]![0] <= n.startIndex) continue;
     const text = n.text;
-    if (text.includes(".")) hosts.add(text, file, n.startPosition.row + 1, language, literalRole(n, language));
+    if (text.includes(".")) hosts.add(text, file, lineOf(n.startPosition.row + 1), language, literalRole(n, language));
   }
 }

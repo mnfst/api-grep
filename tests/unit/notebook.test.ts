@@ -25,13 +25,14 @@ describe("notebookPython", () => {
     expect(notebookPython(notebook([cell("code", ["res <- GET('https://api.example.dev')"])], "R"))!.text.trim()).toBe("");
   });
 
-  it("refuses a layout that would move lines, and what is no notebook", () => {
-    expect(notebookPython(JSON.stringify({ cells: [cell("code", ["a = 1\n", "b = 2"])] }))).toBeUndefined();
-    expect(notebookPython(notebook([{ cell_type: "code", metadata: {}, source: "a = 1\nb = 2" }]))).toBeUndefined();
+  it("refuses what is no notebook", () => {
     expect(notebookPython("{ not json")).toBeUndefined();
     expect(notebookPython("[]")).toBeUndefined();
   });
 
+  it("keeps nbformat's one-string-per-line layout on the notebook's own lines, with no line map", () => {
+    expect(notebookPython(notebook([cell("code", ["a = 1\n", "b = 2"])]))!.lineOf).toBeUndefined();
+  });
   it("leaves out the cell holding a syntax error, once", () => {
     const text = notebook([cell("code", ["a = 1"]), cell("code", ["python -m train \\\n", "  --epochs 3"]), cell("code", ["b = 2"])]);
     const read = notebookPython(text)!;
@@ -39,5 +40,25 @@ describe("notebookPython", () => {
     const without = read.without!(bad)!;
     expect(without.split("\n").filter((l) => l !== "")).toEqual(["a = 1", "b = 2"]);
     expect(read.without!(1)).toBeUndefined();
+  });
+});
+
+describe("notebookPython, packed layouts", () => {
+  it("packs cells whose source is one string, each line mapped to its JSON string's line", () => {
+    const text = notebook([cell("markdown", ["# Title"]), { cell_type: "code", metadata: {}, source: "!pip install httpx\nimport httpx\nhttpx.get('https://api.example.dev')" }, cell("code", ["x = 1\n", "y = 2"])]);
+    const read = notebookPython(text)!;
+    const lines = read.text.split("\n");
+    const of = (needle: string): number => text.split("\n").findIndex((l) => l.includes(needle)) + 1;
+    expect(read.lineOf!(lines.indexOf("httpx.get('https://api.example.dev')") + 1)).toBe(of("httpx.get"));
+    expect(read.lineOf!(lines.indexOf("y = 2") + 1)).toBe(of('"y = 2"'));
+    expect(lines.filter((l) => l !== "")).toEqual(["import httpx", "httpx.get('https://api.example.dev')", "x = 1", "y = 2"]);
+  });
+
+  it("packs a notebook on one line, and leaves out a packed cell holding a syntax error", () => {
+    const text = JSON.stringify({ cells: [cell("code", ["a = 1\n", "b = 2"]), cell("code", ["python -m train"]), cell("code", ["c = 3"])] });
+    const read = notebookPython(text)!;
+    expect(read.lineOf!(1)).toBe(1);
+    const bad = read.text.split("\n").indexOf("python -m train") + 1;
+    expect(read.without!(bad)!.split("\n").filter((l) => l !== "")).toEqual(["a = 1", "b = 2", "c = 3"]);
   });
 });

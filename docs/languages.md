@@ -214,8 +214,9 @@ the JSON string holding it, so a call's line is its line in the notebook; shell 
 cells of another language (`%%bash`) are left out, cells run in order so a later cell sees an earlier one's values, a
 cell that is no Python (a shell command without `!`) is left out rather than losing the notebook, and a notebook of
 another kernel reads as empty. A notebook not in nbformat's one-string-per-line layout (a `source` given as one
-string, a notebook on one line) is a `parse-error`; a call's column is its column in the cell's line, not in the JSON
-line.
+string, as notebook-writing tools and agents often save it, or a notebook on one line) has its code cells packed one
+after another, each line mapped back to the line of the JSON string holding it (`ReadText.lineOf`): a call's line is
+the line of its cell's `source` string. A call's column is its column in the cell's line, not in the JSON line.
 
 **Resolved:** f-strings, `+`, `%`, `.format()`, `"/".join([...])`, `urljoin`, `os.getenv("X", default)`,
 `os.environ["X"]` / `.get`, python-decouple `config()` and django-environ `env()`, module constants (also imported from

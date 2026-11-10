@@ -3,7 +3,9 @@ import type { ReadText } from "../ir/language.js";
 /**
  * A Jupyter notebook (`.ipynb`) read as the Python of its code cells. The text handed to the grammar has the
  * notebook's line count: each source line sits on the line of the JSON string holding it (nbformat writes one per
- * line) and every other line is blank, so a call's line is its line in the notebook file.
+ * line) and every other line is blank, so a call's line is its line in the notebook file. A notebook in another
+ * layout (a `source` given as one string, several strings on a line) has its cells packed one after another instead,
+ * each line mapped back to the line of the JSON string holding it (`ReadText.lineOf`).
  */
 
 /** IPython syntax that is no Python: shell escapes (`!pip install`) and line magics (`%matplotlib inline`). */
@@ -117,9 +119,62 @@ function cellsPython(text: string, cells: Cell[], newlines: number[]): ReadText 
   return { text: out.join("\n"), without: leaveOut(out, placed) };
 }
 
+interface CellCode {
+  lines: string[];
+  /** The 0-based notebook line of the JSON string holding each line. */
+  at: number[];
+}
+
+/** A cell's code split into lines, from its `source` value starting at `value` in the raw text (a string or a list). */
+function cellCode(text: string, value: number, source: unknown, newlines: number[]): CellCode | undefined {
+  if (typeof source === "string") {
+    const lines = source.split(/\r?\n/);
+    return { lines, at: lines.map(() => lineOf(newlines, value)) };
+  }
+  if (!Array.isArray(source) || source.some((s) => typeof s !== "string")) return undefined;
+  const code: CellCode = { lines: [], at: [] };
+  let i = value + 1;
+  for (const s of source as string[]) {
+    i = skipSeparators(text, i);
+    if (text[i] !== '"') return undefined;
+    for (const line of s.replace(/\r?\n$/, "").split(/\r?\n/)) {
+      code.lines.push(line);
+      code.at.push(lineOf(newlines, i));
+    }
+    i = stringEnd(text, i);
+  }
+  return code;
+}
+
 /**
- * The Python a notebook runs, laid out on the notebook's lines (blank for a kernel of another language); `undefined`
- * for a file that is no notebook or a layout that would move lines (a `source` given as one string, several on a line).
+ * The Python of each code cell packed one after another (a blank line between cells), for a layout whose lines
+ * cannot each keep their own notebook line; `lineOf` maps a line of that text back to the notebook's.
+ */
+function packedPython(text: string, cells: Cell[], newlines: number[]): ReadText | undefined {
+  const keys = [...text.matchAll(/"source"\s*:\s*(?=[["])/g)];
+  if (keys.length !== cells.length) return undefined;
+  const out: string[] = [];
+  const map: number[] = [];
+  const placed: [number, number][] = [];
+  for (const [n, cell] of cells.entries()) {
+    if (cell.cell_type !== "code") continue;
+    const code = cellCode(text, keys[n]!.index + keys[n]![0].length, cell.source, newlines);
+    if (!code) return undefined;
+    if (code.lines.every((l) => l.trim() === "") || !cellIsPython(code.lines)) continue;
+    placed.push([out.length, out.length + code.lines.length - 1]);
+    code.lines.forEach((line, k) => {
+      out.push(MAGIC_LINE.test(line) ? "" : line);
+      map.push(code.at[k]! + 1);
+    });
+    out.push("");
+    map.push(code.at[code.at.length - 1]! + 1);
+  }
+  return { text: out.join("\n"), without: leaveOut(out, placed), lineOf: (line) => map[line - 1] ?? line };
+}
+
+/**
+ * The Python a notebook runs, laid out on the notebook's lines (blank for a kernel of another language), else packed
+ * cell after cell with a map back to them; `undefined` for a file that is no notebook.
  */
 export function notebookPython(text: string): ReadText | undefined {
   let nb: Notebook;
@@ -131,5 +186,5 @@ export function notebookPython(text: string): ReadText | undefined {
   if (!nb || !Array.isArray(nb.cells)) return undefined;
   const newlines = [...text.matchAll(/\n/g)].map((m) => m.index);
   if (kernelLanguage(nb) !== "python") return { text: "\n".repeat(newlines.length) };
-  return cellsPython(text, nb.cells as Cell[], newlines);
+  return cellsPython(text, nb.cells as Cell[], newlines) ?? packedPython(text, nb.cells as Cell[], newlines);
 }

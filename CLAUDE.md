@@ -67,7 +67,8 @@ requests as Conventional Commits (`fix:` patch, `feat:` minor, `feat!:` major); 
 - Tree-sitter languages (Python, PHP, Kotlin, Java, Go, Rust, Dart): `src/lang/<lang>/lower*.ts` turns the syntax tree into the IR of `src/lang/ir/model.ts`; the
   engine in `src/lang/ir/` (lookup, chains, evaluation, shapes, SDK and HTTP-table detection, wrappers, build) does the
   rest. A file of another format a grammar reads goes through the source's `readText` hook (`IrSource`): Python reads a
-  Jupyter notebook as its code cells on their notebook lines (`src/lang/python/notebook.ts`), and a cell holding a
+  Jupyter notebook as its code cells on their notebook lines (`src/lang/python/notebook.ts`; a `source` given as one
+  string is packed and its lines mapped back with `ReadText.lineOf`, `src/lang/ir/line-map.ts`), and a cell holding a
   syntax error is left out (`ReadText.without`) rather than the notebook. A language is mostly data: `clients.json`, `registry/*.json`, manifests, `index.ts`. Grammars are listed in
   `src/lang/grammars.ts`. JVM manifests (Gradle, version catalogs, `pom.xml`), Maven package roots and `BuildConfig`
   values are in `src/lang/jvm/`, shared by Kotlin and Java; so are the JVM HTTP clients (`src/lang/jvm/http/`: OkHttp and

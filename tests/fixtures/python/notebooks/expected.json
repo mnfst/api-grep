@@ -1,10 +1,14 @@
 {
   "issue": "https://github.com/okapi-hq/api-grep/issues/132",
-  "skipped": ["compact.ipynb"],
+  "skipped": [],
   "calls": [
+    {"file": "compact.ipynb", "line": 1, "provider": "api.tracker-hub.dev"},
     {"file": "digest.ipynb", "line": 54, "provider": "api.tracker-hub.dev"},
     {"file": "digest.ipynb", "line": 70, "provider": "api.tracker-hub.dev"},
     {"file": "digest.ipynb", "line": 71, "provider": "openai"},
-    {"file": "digest.ipynb", "line": 116, "provider": "api.tracker-hub.dev"}
+    {"file": "digest.ipynb", "line": 116, "provider": "api.tracker-hub.dev"},
+    {"file": "packed.ipynb", "line": 23, "provider": "api.parcel-relay.dev"},
+    {"file": "packed.ipynb", "line": 32, "provider": "api.parcel-relay.dev"},
+    {"file": "packed.ipynb", "line": 50, "provider": "hooks.board-notes.dev"}
   ]
 }

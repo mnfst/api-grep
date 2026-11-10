@@ -288,6 +288,8 @@ export interface ReadText {
    * without `!`), so one bad part does not lose the file; `undefined` when no part holds it.
    */
   without?: (line: number) => string | undefined;
+  /** The file's 1-based line of a 1-based line of `text`, when `text` is laid out on other lines (a packed notebook). */
+  lineOf?: (line: number) => number;
 }
 
 /** One source language of a front end: its grammar, its files and how a file lowers into the model. */
