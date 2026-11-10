@@ -1848,10 +1848,14 @@ exports[`regression fixtures > python/negatives 1`] = `[]`;
 
 exports[`regression fixtures > python/notebooks 1`] = `
 [
+  "compact.ipynb:1 api.tracker-hub.dev GET /v2/teams",
   "digest.ipynb:54 api.tracker-hub.dev GET /v2/teams/{team}/releases",
   "digest.ipynb:70 api.tracker-hub.dev GET /v2/teams/platform/releases (wrapper:releases)",
   "digest.ipynb:71 openai POST /v1/chat/completions",
   "digest.ipynb:116 api.tracker-hub.dev POST /v2/digests",
+  "packed.ipynb:23 api.parcel-relay.dev GET /v3/weeks/{week}/shipments",
+  "packed.ipynb:32 api.parcel-relay.dev GET /v3/weeks/46/shipments (wrapper:shipments)",
+  "packed.ipynb:50 hooks.board-notes.dev POST /v1/posts",
 ]
 `;
 

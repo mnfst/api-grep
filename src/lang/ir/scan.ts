@@ -14,6 +14,7 @@ import { buildIrCall, type BuildIrCtx } from "./build.js";
 import { detectIn, type Candidate, type IrUnfollowed } from "./detect.js";
 import { collectHostLiterals } from "./host-literals.js";
 import { sourcesOf, type IrLanguage, type IrSource, type ReadText } from "./language.js";
+import { remapLines } from "./line-map.js";
 import type { ModuleModel } from "./model.js";
 import { ProjectIndex } from "./project.js";
 import { withAlternatives, type IrCtx, type IrRaw } from "./raw.js";
@@ -40,6 +41,10 @@ function sourceText(lang: IrSource, file: string): ReadText | undefined {
   const text = readFileSync(file, "utf8");
   return lang.readText ? lang.readText(file, text) : { text };
 }
+
+/** A problem's `line N` as the file's line, for a text laid out on other lines (`ReadText.lineOf`). */
+const fileLines = (problem: string, lineOf?: (line: number) => number): string =>
+  lineOf ? problem.replace(/\bline (\d+)/, (_, n: string) => `line ${lineOf(Number(n))}`) : problem;
 
 /** Parts of a file left out one by one, each for a syntax error, before the file is a `parse-error`. */
 const MAX_LEFT_OUT = 20;
@@ -77,9 +82,9 @@ async function lowerAll(lang: IrSource, files: string[], scanned: Set<string>, i
         }
         const { tree, problem } = parseSource(parser, lang, src);
         try {
-          if (!problem) modules.push(Object.assign(lang.lower(tree.rootNode, file, rootDir), { language: lang.id }));
-          else if (scanned.has(file)) diag.skip({ file: rel, reason: "parse-error", detail: problem });
-          if (!problem && hosts && scanned.has(file)) collectHostLiterals(tree.rootNode, lang.id, rel, hosts, lang.testCode?.(tree.rootNode));
+          if (!problem) modules.push(Object.assign(remapLines(lang.lower(tree.rootNode, file, rootDir), src.lineOf), { language: lang.id }));
+          else if (scanned.has(file)) diag.skip({ file: rel, reason: "parse-error", detail: fileLines(problem, src.lineOf) });
+          if (!problem && hosts && scanned.has(file)) collectHostLiterals(tree.rootNode, lang.id, rel, hosts, lang.testCode?.(tree.rootNode), src.lineOf);
         } finally {
           tree.delete();
         }
