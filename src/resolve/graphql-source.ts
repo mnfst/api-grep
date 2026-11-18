@@ -8,6 +8,7 @@ import { MAX_DOCUMENT_CHARS, operationDocument } from "../operation/graphql-docu
 import type { GraphqlLimit } from "../operation/limits.js";
 import type { EvalCtx, Part } from "../types.js";
 import { staticText } from "./parts.js";
+import { ChunkMemo } from "../chunk-memo.js";
 
 /**
  * GraphQL documents written in TypeScript and JavaScript (#35): `gql` / `graphql` tagged templates (graphql-tag, Apollo,
@@ -68,7 +69,7 @@ export function printedArgument(u: Expression): Expression | undefined {
 }
 
 /** Documents already read, per substitution: a fragment many documents interpolate is read once. */
-const memo = new WeakMap<Node, Map<EvalCtx["subst"], Part[]>>();
+const memo = new ChunkMemo<Node, Map<EvalCtx["subst"], Part[]>>();
 const MAX_PARTS = 1_000;
 
 /**

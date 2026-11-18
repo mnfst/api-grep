@@ -26,6 +26,7 @@ interface ScanFlags {
   wrappers?: boolean;
   curl?: boolean;
   examples?: number;
+  threads?: number;
 }
 
 function collect(value: string, prev: string[] = []): string[] {
@@ -41,6 +42,12 @@ function languages(values: string[] | undefined): Language[] | undefined {
 function count(value: string): number {
   const n = Number(value);
   if (!/^\d+$/.test(value.trim()) || !Number.isSafeInteger(n)) throw new InvalidArgumentError("expected a whole number (0 or more).");
+  return n;
+}
+
+function threads(value: string): number {
+  const n = count(value);
+  if (n < 1) throw new InvalidArgumentError("expected 1 or more.");
   return n;
 }
 
@@ -65,6 +72,7 @@ async function runScan(dir: string, flags: ScanFlags): Promise<void> {
     changedSince: flags.changedSince,
     wrappers: flags.wrappers,
     examples: flags.examples,
+    threads: flags.threads,
     repo: path.basename(path.resolve(dir)),
     onWarning: warn,
   });
@@ -92,6 +100,7 @@ export function buildProgram(): Command {
     .option("--include <glob>", "include glob (repeatable)", collect)
     .option("--exclude <glob>", "exclude glob (repeatable)", collect)
     .option("--no-wrappers", "disable one-hop wrapper expansion")
+    .option("--threads <n>", "threads to scan with (default: API_GREP_THREADS, else one per core; 1 scans in one thread)", threads)
     .action(runScan);
   program
     .command("schema")

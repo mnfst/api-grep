@@ -1,6 +1,6 @@
 import { ts, type SourceFile } from "ts-morph";
 import { relativePosix } from "../../files.js";
-import { MAX_SOURCE_CHARS, type HostLiterals } from "../../hosts/literals.js";
+import { MAX_SOURCE_CHARS, type HostSink } from "../../hosts/literals.js";
 import { languageOf } from "../../language.js";
 import { isInSourceTest, literalRole } from "./host-context.js";
 
@@ -17,7 +17,7 @@ const isModuleSpecifier = (n: ts.Node): boolean => (ts.isImportDeclaration(n.par
  * specifiers (`https://esm.sh/...`) are imports, not calls; Vitest's in-source tests are not read. An explicit
  * stack: a long `a + b + ...` chain nests deeper than the call stack allows.
  */
-export function collectHostLiterals(sf: SourceFile, rootDir: string, hosts: HostLiterals): void {
+export function collectHostLiterals(sf: SourceFile, rootDir: string, hosts: HostSink): void {
   const node = sf.compilerNode;
   if (node.text.length > MAX_SOURCE_CHARS) return;
   const file = relativePosix(rootDir, sf.getFilePath());

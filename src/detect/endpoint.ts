@@ -8,6 +8,7 @@ import { describeCallee } from "./callee.js";
 import { innerValues } from "./client-cache.js";
 import { fetchEndpoint } from "./fetch-endpoint.js";
 import { agreedEndpoint } from "./rpc-cache.js";
+import { ChunkMemo } from "../chunk-memo.js";
 
 /**
  * The endpoint of a GraphQL client call (#54): the URL and headers given to the client's constructor
@@ -170,7 +171,7 @@ function projectEndpoints(project: Project, reg: RegistryEntry): Endpoint[] {
   return out;
 }
 
-const projectCache = new WeakMap<Project, Map<RegistryEntry, Endpoint>>();
+const projectCache = new ChunkMemo<Project, Map<RegistryEntry, Endpoint>>();
 
 /** The endpoint of the project's one client of this registry; none when it builds several or none. */
 function projectEndpoint(project: Project, reg: RegistryEntry): Endpoint {

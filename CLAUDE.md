@@ -64,6 +64,12 @@ requests as Conventional Commits (`fix:` patch, `feat:` minor, `feat!:` major); 
   `src/workspace-packages.ts`), each file with the path aliases of its own monorepo package
   (`src/nested-aliases.ts`: the `paths` / `baseUrl` of the nearest tsconfig when it is not the scan's, or those the
   configs of a `references`-only solution config agree on; the file graph does the same). A scan of the public eval fits in a 2 GB heap (`pnpm eval` runs with it).
+- Threads (`src/parallel/`): a scan of more than one chunk of source runs on worker threads (`--threads`,
+  `API_GREP_THREADS`, one per core; `scan-worker.ts`, its own tsup entry). Front ends but TypeScript's run whole on a
+  thread, their diagnostics and literals recorded and replayed in report order (`front-ends.ts`); TypeScript reads its
+  file graph's links there, then runs each batch's chunks (`lang/typescript/chunks.ts`, `pooled.ts`): a chunk starts with
+  a new checker and no `ChunkMemo` (`src/chunk-memo.ts`), so the report is the same on any number of threads
+  (`tests/threads.test.ts`). A cache of what the checker answered must be a `ChunkMemo`.
 - Tree-sitter languages (Python, PHP, Kotlin, Java, Go, Rust, Dart): `src/lang/<lang>/lower*.ts` turns the syntax tree into the IR of `src/lang/ir/model.ts`; the
   engine in `src/lang/ir/` (lookup, chains, evaluation, shapes, SDK and HTTP-table detection, wrappers, build) does the
   rest. A file of another format a grammar reads goes through the source's `readText` hook (`IrSource`): Python reads a

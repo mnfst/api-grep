@@ -10,6 +10,11 @@ import { a2aServers } from "./a2a-servers/coverage.js";
 import { mcpToolRefs } from "./mcp-refs/coverage.js";
 import { errorText } from "./lang/files.js";
 import { selectLanguages } from "./lang/index.js";
+import { CHUNK_BYTES } from "./lang/typescript/chunks.js";
+import { startFrontEnds } from "./parallel/front-ends.js";
+import type { WorkerScanOptions } from "./parallel/messages.js";
+import { ScanPool } from "./parallel/pool.js";
+import { sourceOver, threadCount } from "./parallel/threads.js";
 import { readEnvExamples, withEnvExamples } from "./model/env-examples.js";
 import type { LanguageScanResult } from "./lang/types.js";
 import { SCHEMA_URL, SCHEMA_VERSION, type Call, type Language, type Report, type SdkCoverage, type Stats } from "./report/schema.js";
@@ -37,6 +42,13 @@ export interface ScanOptions {
    * always share one; a smaller value only lowers the peak memory of a scan.
    */
   batchBytes?: number;
+  /**
+   * TypeScript / JavaScript: bytes of source per chunk of a batch (default `CHUNK_BYTES`), the unit of work of the
+   * threads. The report does not depend on it beyond a checker's order of typing (`chunks.ts`); tests make it small.
+   */
+  chunkBytes?: number;
+  /** Threads to scan with (default `API_GREP_THREADS`, else one per core); 1 scans in the calling thread only. */
+  threads?: number;
   /** Receives one line per unreadable file and per dropped call (also listed in `diagnostics`); the scan never stops on them. */
   onWarning?: (message: string) => void;
 }
@@ -119,19 +131,47 @@ interface Scanned {
   languages: Record<string, { filesSeen: number; filesScanned: number }>;
 }
 
-/** Runs each language front end in turn and merges what they found. */
+/** The options a worker thread gets: data only. */
+function workerOptions(opts: ScanOptions): WorkerScanOptions {
+  const { dir, languages, tsconfig, include, exclude, repo, wrappers, examples, batchBytes, chunkBytes } = opts;
+  return { dir, languages, tsconfig, include, exclude, repo, wrappers, examples, batchBytes, chunkBytes };
+}
+
+/**
+ * Worker threads for a scan of more than one thread and more than one chunk of source. A --changed-since scan reads a
+ * few files, and a registry given in code cannot be handed to another thread: both scan in this one.
+ */
+function poolFor(rootDir: string, opts: ScanOptions, changed?: Set<string>): ScanPool | undefined {
+  const threads = changed || opts.registry ? 1 : threadCount(opts.threads);
+  if (threads <= 1 || !sourceOver(rootDir, opts.include, opts.exclude, opts.chunkBytes ?? CHUNK_BYTES)) return undefined;
+  return new ScanPool(threads, workerOptions(opts));
+}
+
+/**
+ * Runs each language front end and merges what they found, in report order. With worker threads, the front ends but
+ * TypeScript's run whole on them meanwhile, and TypeScript spreads its chunks over them; what each reported is handed
+ * on in the order a single thread reports it.
+ */
 async function scanLanguages(rootDir: string, opts: ScanOptions, diag: DiagnosticsCollector, changed?: Set<string>, hosts?: HostLiterals): Promise<Scanned> {
   const out: Scanned = { calls: [], filesSeen: 0, filesScanned: 0, coverage: [], languages: {} };
-  for (const { frontEnd, languages } of selectLanguages(opts.languages)) {
-    const r: LanguageScanResult | undefined = await frontEnd.scan({ rootDir, opts, diag, changed, languages, hosts });
-    if (!r) continue;
-    out.calls.push(...r.calls);
-    out.coverage.push(...r.coverage);
-    for (const [id, counts] of Object.entries(r.files)) {
-      out.filesSeen += counts.filesSeen;
-      out.filesScanned += counts.filesScanned;
-      out.languages[id] = counts;
+  const selected = selectLanguages(opts.languages);
+  const pool = poolFor(rootDir, opts, changed);
+  try {
+    const elsewhere = pool ? startFrontEnds(pool, selected, !!hosts) : undefined;
+    for (const { frontEnd, languages } of selected) {
+      const there = elsewhere?.get(frontEnd);
+      const r: LanguageScanResult | undefined = there ? await there(diag, hosts) : await frontEnd.scan({ rootDir, opts, diag, changed, languages, hosts, pool });
+      if (!r) continue;
+      out.calls.push(...r.calls);
+      out.coverage.push(...r.coverage);
+      for (const [id, counts] of Object.entries(r.files)) {
+        out.filesSeen += counts.filesSeen;
+        out.filesScanned += counts.filesScanned;
+        out.languages[id] = counts;
+      }
     }
+  } finally {
+    await pool?.close();
   }
   return out;
 }

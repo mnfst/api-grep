@@ -5,7 +5,8 @@ import { defineConfig } from "tsup";
 import { BUILT_GRAMMARS, GRAMMARS } from "./src/lang/grammars.js";
 
 export default defineConfig({
-  entry: ["src/cli.ts", "src/index.ts"],
+  // the worker threads of a scan load `scan-worker.js` from the directory of the bundle that starts them
+  entry: { cli: "src/cli.ts", index: "src/index.ts", "scan-worker": "src/parallel/scan-worker.ts" },
   format: ["esm"],
   target: "node20",
   // tsup 8 sets `baseUrl: "."` on its own declaration build, which TypeScript 6

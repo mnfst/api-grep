@@ -8,6 +8,7 @@ import { returnsOf } from "../ast/function.js";
 import { agreedEndpoint } from "./rpc-cache.js";
 import { argsOf, at, calledName, constructionOf, MAX_DEPTH, ofEntry, valueOf, type Construction, type Endpoint } from "./endpoint.js";
 import { cachedProjectEndpoint, fromRpcClient } from "./rpc-endpoint.js";
+import { ChunkMemo } from "../chunk-memo.js";
 
 /**
  * Configs of JSON-RPC clients (wagmi, #85): `createConfig({ transports })`, or its `client({ chain })` option, which
@@ -56,7 +57,7 @@ function elementsOf(project: Project, name: string, reg: RegistryEntry): (JsxOpe
   return out;
 }
 
-const byComponent = new WeakMap<Project, Map<string, Endpoint>>();
+const byComponent = new ChunkMemo<Project, Map<string, Endpoint>>();
 
 /**
  * The client a context provider builds from its props (`<ConnectionProvider endpoint={url}>`): the project's one such

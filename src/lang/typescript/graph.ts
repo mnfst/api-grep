@@ -21,6 +21,14 @@ export interface GraphInput {
   textOf: (file: string) => string | undefined;
   /** What resolution reads: the scan bounds it to the scanned directory, as the checker's (`bounded-fs.ts`). */
   host?: ts.ModuleResolutionHost;
+  /** What another thread already read of a file in scope (by index into `files`), else undefined. */
+  known?: (index: number) => FileLinks | undefined;
+}
+
+/** What a file tells, and the files its imports and references resolve to. */
+export interface FileLinks {
+  facts: FileFacts;
+  targets: string[];
 }
 
 /** Source files a program loads besides those in scope: `.json` and assets import nothing. */
@@ -62,21 +70,70 @@ class UnionFind {
   }
 }
 
+/** Reads a file's facts and resolves what it links to: the same answer in every thread (caches only save time). */
+export class LinkReader {
+  readonly host: ts.ModuleResolutionHost;
+  private readonly cache: ts.ModuleResolutionCache;
+  private readonly caches = new Map<ts.CompilerOptions, ts.ModuleResolutionCache>();
+  private readonly modes: ts.ResolutionMode[];
+
+  constructor(private readonly input: Omit<GraphInput, "files" | "known">) {
+    this.host = input.host ?? ts.sys;
+    this.cache = ts.createModuleResolutionCache(process.cwd(), (f) => f, input.options);
+    this.modes = modesOf(input.options);
+  }
+
+  /** `text` undefined: a file that could not be read, which links nothing. */
+  read(file: string, text: string | undefined): FileLinks {
+    let facts = NO_FACTS;
+    try {
+      if (text !== undefined) facts = factsOf(file, text);
+    } catch {
+      // a file the parser cannot read (absurd nesting) is not loaded by the checker either
+    }
+    return { facts, targets: this.targets(file, facts) };
+  }
+
+  private cacheFor(options: ts.CompilerOptions): ts.ModuleResolutionCache {
+    let c = this.caches.get(options);
+    if (!c) this.caches.set(options, (c = ts.createModuleResolutionCache(process.cwd(), (f) => f, options)));
+    return c;
+  }
+
+  private targets(file: string, facts: FileFacts): string[] {
+    const out = new Set<string>();
+    const nested = this.input.optionsFor?.(file);
+    const options = nested ?? this.input.options;
+    const cache = nested ? this.cacheFor(nested) : this.cache;
+    for (const spec of facts.specifiers) {
+      for (const mode of this.modes) {
+        const resolve = (name: string, from: string) => ts.resolveModuleName(name, from, options, this.host, cache, undefined, mode).resolvedModule;
+        const r = resolve(spec, file) ?? resolveRootAbsolute(spec, file, resolve);
+        if (r && !r.isExternalLibraryImport) out.add(r.resolvedFileName);
+      }
+    }
+    for (const ref of facts.references) {
+      const p = path.resolve(path.dirname(file), ref);
+      for (const candidate of [p, `${p}.ts`, `${p}.d.ts`, `${p}.tsx`, `${p}.js`]) if (this.host.fileExists(candidate)) out.add(candidate);
+    }
+    for (const name of facts.typeRefs) {
+      const r = ts.resolveTypeReferenceDirective(name, file, options, this.host).resolvedTypeReferenceDirective;
+      if (r?.resolvedFileName && !r.isExternalLibraryImport) out.add(r.resolvedFileName);
+    }
+    return [...out].filter((t) => LOADABLE.test(t));
+  }
+}
+
 class Graph {
   readonly sets = new UnionFind();
   readonly paths: string[] = [];
   readonly facts: FileFacts[] = [];
   private readonly ids = new Map<string, number>();
   private readonly real = new Map<string, string>();
-  private readonly cache: ts.ModuleResolutionCache;
-  private readonly caches = new Map<ts.CompilerOptions, ts.ModuleResolutionCache>();
-  private readonly modes: ts.ResolutionMode[];
-  private readonly host: ts.ModuleResolutionHost;
+  private readonly reader: LinkReader;
 
   constructor(private readonly input: GraphInput) {
-    this.host = input.host ?? ts.sys;
-    this.cache = ts.createModuleResolutionCache(process.cwd(), (f) => f, input.options);
-    this.modes = modesOf(input.options);
+    this.reader = new LinkReader(input);
     // one node per file in scope, even when two paths are one file through a symlink: indexes match `input.files`
     for (const f of input.files) {
       const id = this.sets.add();
@@ -86,12 +143,6 @@ class Graph {
       if (same === undefined) this.ids.set(key, id);
       else this.sets.union(id, same);
     }
-  }
-
-  private cacheFor(options: ts.CompilerOptions): ts.ModuleResolutionCache {
-    let c = this.caches.get(options);
-    if (!c) this.caches.set(options, (c = ts.createModuleResolutionCache(process.cwd(), (f) => f, options)));
-    return c;
   }
 
   /** The node of a file, added on first sight; files in scope come first, in their order. */
@@ -122,45 +173,17 @@ class Graph {
 
   text(id: number): string | undefined {
     const file = this.paths[id]!;
-    return id < this.input.files.length ? this.input.textOf(file) : this.host.readFile(file);
+    return id < this.input.files.length ? this.input.textOf(file) : this.reader.host.readFile(file);
   }
 
   /** Reads every file reached, in scope or not, and links each to what it imports. */
   build(): void {
     for (let id = 0; id < this.paths.length; id++) {
-      const text = this.text(id);
-      let facts = NO_FACTS;
-      try {
-        if (text !== undefined) facts = factsOf(this.paths[id]!, text);
-      } catch {
-        // a file the parser cannot read (absurd nesting) is not loaded by the checker either
-      }
-      this.facts.push(facts);
-      for (const target of this.targets(this.paths[id]!, facts)) this.sets.union(id, this.node(target));
+      const file = this.paths[id]!;
+      const links = (id < this.input.files.length ? this.input.known?.(id) : undefined) ?? this.reader.read(file, this.text(id));
+      this.facts.push(links.facts);
+      for (const target of links.targets) this.sets.union(id, this.node(target));
     }
-  }
-
-  private targets(file: string, facts: FileFacts): string[] {
-    const out = new Set<string>();
-    const nested = this.input.optionsFor?.(file);
-    const options = nested ?? this.input.options;
-    const cache = nested ? this.cacheFor(nested) : this.cache;
-    for (const spec of facts.specifiers) {
-      for (const mode of this.modes) {
-        const resolve = (name: string, from: string) => ts.resolveModuleName(name, from, options, this.host, cache, undefined, mode).resolvedModule;
-        const r = resolve(spec, file) ?? resolveRootAbsolute(spec, file, resolve);
-        if (r && !r.isExternalLibraryImport) out.add(r.resolvedFileName);
-      }
-    }
-    for (const ref of facts.references) {
-      const p = path.resolve(path.dirname(file), ref);
-      for (const candidate of [p, `${p}.ts`, `${p}.d.ts`, `${p}.tsx`, `${p}.js`]) if (this.host.fileExists(candidate)) out.add(candidate);
-    }
-    for (const name of facts.typeRefs) {
-      const r = ts.resolveTypeReferenceDirective(name, file, options, this.host).resolvedTypeReferenceDirective;
-      if (r?.resolvedFileName && !r.isExternalLibraryImport) out.add(r.resolvedFileName);
-    }
-    return [...out].filter((t) => LOADABLE.test(t));
   }
 }
 
@@ -214,6 +237,8 @@ export interface FileGroups {
   groups: number[][];
   /** The group of any file the graph reached, in scope or not (an id, not an index into `groups`). */
   groupOf: (file: string) => number | undefined;
+  /** What `groupOf` reads, for a worker thread to make the same (`groupLookup`); none when every file is one group. */
+  roots?: Map<string, number>;
 }
 
 export function fileGroups(input: GraphInput): FileGroups {
@@ -229,10 +254,11 @@ export function fileGroups(input: GraphInput): FileGroups {
     if (group) group.push(i);
     else groups.set(root, [i]);
   });
-  return { groups: [...groups.values()], groupOf: lookup(g.roots()) };
+  const roots = g.roots();
+  return { groups: [...groups.values()], groupOf: groupLookup(roots), roots };
 }
 
 /** A closure of its own: one made in `fileGroups` would keep the whole graph (and the texts it read) alive. */
-function lookup(roots: Map<string, number>): (file: string) => number | undefined {
+export function groupLookup(roots: Map<string, number>): (file: string) => number | undefined {
   return (file) => roots.get(file) ?? roots.get(realPath(file));
 }

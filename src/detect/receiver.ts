@@ -1,4 +1,4 @@
-import { Node, SyntaxKind, type BindingElement, type CallExpression, type NewExpression, type ParameterDeclaration, type SourceFile } from "ts-morph";
+import { Node, type BindingElement, type CallExpression, type NewExpression, type ParameterDeclaration, type SourceFile } from "ts-morph";
 import { constructorAssignment, enclosingClass, fieldAssignments, parameterProperty } from "../ast/class.js";
 import { memberChain, unwrap, type Chain } from "../ast/expr.js";
 import { declarationsOf } from "../ast/object.js";
@@ -7,6 +7,7 @@ import { evaluate } from "../resolve/evaluate.js";
 import type { Callee, RawCall, RegistryEntry, Subst } from "../types.js";
 import { callShift, calleeThrough, describeCallee, wrapperFunction } from "./callee.js";
 import type { Registry } from "./registry/index.js";
+import { CallIndex } from "./call-index.js";
 import { detectSdk } from "./sdk.js";
 
 /** Callers looked at per function, and distinct clients reported per call: bounds on hostile input. */
@@ -148,13 +149,6 @@ function nameOf(fn: FunctionLike): string | undefined {
   return parent && (Node.isVariableDeclaration(parent) || Node.isPropertyAssignment(parent)) ? parent.getName() : undefined;
 }
 
-/** The name a call or `new` uses; constructions are indexed apart (`new Client(x)` does not call a `Client` function). */
-function calledName(call: CallExpression | NewExpression): string | undefined {
-  const e = unwrap(call.getExpression());
-  const name = Node.isIdentifier(e) ? e.getText() : Node.isPropertyAccessExpression(e) ? e.getName() : undefined;
-  return name && Node.isNewExpression(call) ? `new ${name}` : name;
-}
-
 /** The class a constructor builds, by the name `new` uses. */
 function classNameOf(fn: FunctionLike): string | undefined {
   const cls = Node.isConstructorDeclaration(fn) ? fn.getParent() : undefined;
@@ -166,18 +160,19 @@ function classNameOf(fn: FunctionLike): string | undefined {
  * up; else the one SDK the manifests next to the file declare with that method; else unknown. Results are per call.
  */
 export class ReceiverResolver {
-  private index?: Map<string, (CallExpression | NewExpression)[]>;
   private readonly results = new Map<Node, ReceiverResult>();
 
   /**
    * `groupOf` gives the group of files that can see each other (`lang/typescript/graph.ts`): a call in another group
-   * cannot reach the function, so only those of its group are counted against `MAX_CALLERS`.
+   * cannot reach the function, so only those of its group are counted against `MAX_CALLERS`. `calls` indexes the calls
+   * of `files` (made here when not given).
    */
   constructor(
-    private readonly files: SourceFile[],
+    files: SourceFile[],
     readonly registry: Registry,
     private readonly declared: (file: string) => Set<string>,
     private readonly groupOf?: (file: string) => number | undefined,
+    private readonly calls = new CallIndex(files),
   ) {}
 
   resolve(node: CallExpression, r: Receiver): ReceiverResult {
@@ -226,22 +221,6 @@ export class ReceiverResolver {
     return this.byContextName;
   }
 
-  /** Calls by name across the scanned files, indexed once. */
-  private callsNamed(name: string): (CallExpression | NewExpression)[] {
-    if (!this.index) {
-      this.index = new Map();
-      for (const sf of this.files) {
-        for (const call of [...sf.getDescendantsOfKind(SyntaxKind.CallExpression), ...sf.getDescendantsOfKind(SyntaxKind.NewExpression)]) {
-          const n = calledName(call);
-          const list = n ? this.index.get(n) : undefined;
-          if (list) list.push(call);
-          else if (n) this.index.set(n, [call]);
-        }
-      }
-    }
-    return this.index.get(name) ?? [];
-  }
-
   /**
    * The calls of `fn` in the scanned files that can reach it (`new C(...)` for a constructor), at most `MAX_CALLERS`
    * looked at, each with the argument `param` receives (undefined when the call passes none).
@@ -256,7 +235,7 @@ export class ReceiverResolver {
     const group = this.groupOf?.(fn.getSourceFile().getFilePath());
     const reachable = (c: CallExpression | NewExpression): boolean => group === undefined || this.groupOf!(c.getSourceFile().getFilePath()) === group;
     const out: { caller: CallExpression | NewExpression; arg?: Node }[] = [];
-    for (const caller of (name ? this.callsNamed(name).filter(reachable) : []).slice(0, MAX_CALLERS)) {
+    for (const caller of (name ? this.calls.named(name).filter(reachable) : []).slice(0, MAX_CALLERS)) {
       const callee = describeCallee(caller);
       const runs = cls ? callee.localDecl === fn.getParent() && callee.chain.length === 0 : wrapperFunction(callee) === fn;
       if (runs) out.push({ caller, arg: caller.getArguments()[(cls ? 0 : callShift(callee)) + position] });

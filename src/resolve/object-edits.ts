@@ -1,5 +1,6 @@
 import { Node, SyntaxKind, type Expression, type IfStatement } from "ts-morph";
 import { unwrap } from "../ast/expr.js";
+import { ChunkMemo } from "../chunk-memo.js";
 
 /**
  * Keys added to or removed from an object after it is built (`params.k = v`, `params["k"] = v`,
@@ -41,7 +42,7 @@ function editOf(n: Node, isVar: (n: Node) => boolean): ObjectEdit | undefined {
 
 const scopeOf = (n: Node): Node | undefined => n.getFirstAncestor((a) => Node.isFunctionLikeDeclaration(a) || Node.isSourceFile(a));
 
-const cache = new WeakMap<Node, ObjectEdit[]>();
+const cache = new ChunkMemo<Node, ObjectEdit[]>();
 
 /** Every edit of the variable declared by `decl` in the function that declares it (nested functions aside). */
 function editsInScope(decl: Node): ObjectEdit[] {

@@ -1,4 +1,5 @@
-import type { HostLiterals } from "../hosts/literals.js";
+import type { HostSink } from "../hosts/literals.js";
+import type { ScanPool } from "../parallel/pool.js";
 import type { DiagnosticsCollector } from "../report/diagnostics.js";
 import type { Call, Ecosystem, Language, SdkCoverage } from "../report/schema.js";
 import type { ScanOptions } from "../scan.js";
@@ -12,7 +13,9 @@ export interface LanguageScanInput {
   /** The languages of this front end to scan (`--language`), all of them by default. */
   languages: Language[];
   /** Receives the string literals of the scanned files (`coverage.hosts`); undefined for `--changed-since` scans. */
-  hosts?: HostLiterals;
+  hosts?: HostSink;
+  /** Worker threads the front end may hand work to (`--threads`); none: everything runs in the calling thread. */
+  pool?: ScanPool;
 }
 
 export interface FileCounts {
@@ -38,6 +41,8 @@ export interface LanguageFrontEnd {
   ids: Language[];
   /** The package registry its SDKs come from; none for a language without packages (shell). */
   ecosystem?: Ecosystem;
+  /** Whether it hands its own work to the scan's worker threads (`LanguageScanInput.pool`); else it runs whole on one. */
+  pooled?: boolean;
   /** Resolves to undefined when no file of its languages is in scope. */
   scan(input: LanguageScanInput): Promise<LanguageScanResult | undefined>;
 }

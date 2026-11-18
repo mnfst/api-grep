@@ -157,12 +157,15 @@ api-grep serve --port 8080                         # HTTP server that scans uplo
 | `--include <glob>` / `--exclude <glob>` | filter scanned files (repeatable); excluded files are still read to resolve imports |
 | `--tsconfig <path>` | tsconfig to load (default: the nearest one, up to the repository root) |
 | `--no-wrappers` | don't report calls to helper functions at their call sites |
+| `--threads <n>` | threads to scan with (default: `API_GREP_THREADS`, else one per core; `1` scans in one thread) |
 
 Exit codes: `0` complete scan, `2` partial scan (the report is still written, see
 [diagnostics](docs/report.md#diagnostics)), `1` fatal error.
 
 Large TypeScript monorepos are scanned in batches and fit in a 2 GB heap. The CLI asks for 8 GB to go faster; set
-`API_GREP_HEAP_MB` to change that, or `0` to keep Node's default.
+`API_GREP_HEAP_MB` to change that, or `0` to keep Node's default. A repository with more than about 2 MB of source is
+scanned on worker threads, one per core: the report is the same as on one thread, and each thread working on a
+TypeScript batch holds its own copy of it ([docs/languages.md](docs/languages.md#typescript-javascript-and-html)).
 
 api-grep is also a library: `scan`, `finalizeReport`, `toJson`, `toTable`, `toCurl` and the report schema are
 exported from [`src/index.ts`](src/index.ts).

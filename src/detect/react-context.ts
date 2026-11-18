@@ -2,6 +2,7 @@ import { Node, SyntaxKind, type CallExpression, type Expression, type JsxOpening
 import { unwrap } from "../ast/expr.js";
 import { reactHook } from "../ast/react.js";
 import { declarationOf } from "./client-cache.js";
+import { ChunkMemo } from "../chunk-memo.js";
 
 /**
  * React contexts of the app (#98): `useContext(RpcContext)` (React 19's `use(RpcContext)` too) hands out the `value` of
@@ -41,7 +42,7 @@ function valueOf(el: Element): Expression | undefined {
   return init && Node.isJsxExpression(init) ? init.getExpression() : undefined;
 }
 
-const byContext = new WeakMap<VariableDeclaration, Expression[] | null>();
+const byContext = new ChunkMemo<VariableDeclaration, Expression[] | null>();
 
 /** Every value the app's provider elements give the context; null when one cannot be read, or none is rendered. */
 function providedValues(decl: VariableDeclaration): Expression[] | null {

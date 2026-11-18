@@ -2,10 +2,11 @@ import { Node, VariableDeclarationKind, type CallExpression, type Expression, ty
 import { assignmentsTo } from "./assignments.js";
 import { guardedValue, unwrap } from "./expr.js";
 import { declarationsOf } from "./object.js";
+import { ChunkMemo } from "../chunk-memo.js";
 
 type Construction = CallExpression | NewExpression;
 
-const MEMO = new WeakMap<VariableDeclaration, Construction | null>();
+const MEMO = new ChunkMemo<VariableDeclaration, Construction | null>();
 
 /** No value of its own: `let client;`, `let client: OpenAI | null = null`. */
 function unset(init: Expression | undefined): boolean {

@@ -71,6 +71,32 @@ describe("scan output", () => {
   });
 });
 
+describe("threads", () => {
+  // past 2 MB of source (`CHUNK_BYTES`): several chunks of one batch, and Python on a thread of its own
+  const files: Record<string, string> = { "app/client.py": `import requests\nrequests.post("https://api.example.org/v2/events", json={"a": 1})\n` };
+  for (let i = 0; i < 70; i++) {
+    const call = `import { base } from "./base";\nexport const send${i} = (n: number) => fetch(\`\${base}/items/${i}\`, { method: "POST", body: JSON.stringify({ n }) });\n`;
+    files[`web/f${i}.ts`] = call + `// ${"x".repeat(78)}\n`.repeat(400);
+  }
+  files["web/base.ts"] = `export const base = "https://api.example.com/v1";\n`;
+
+  it("gives the report of one thread on several, from the build's worker", () => {
+    const dir = tempRepo(files);
+    const one = scanJson(dir, ["--threads", "1"]);
+    const many = scanJson(dir, ["--threads", "3"]);
+    expect(many.run.status).toBe(0);
+    const stable = (r: typeof one.report) => ({ ...r, stats: { ...r.stats, durationMs: 0 } });
+    expect(stable(many.report)).toEqual(stable(one.report));
+    expect(many.report.calls).toHaveLength(71);
+  });
+
+  it("refuses a thread count below one", () => {
+    const r = cli(["scan", gotky, "--threads", "0"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("expected 1 or more");
+  });
+});
+
 describe("exit codes and errors", () => {
   it("exits 0 when complete, 2 when partial, 1 on a fatal error", () => {
     expect(cli(["scan", gotky, "--json"]).status).toBe(0);

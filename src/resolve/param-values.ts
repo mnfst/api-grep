@@ -5,6 +5,7 @@ import { declarationsOf, paramSubstitution, toObjectLiteral } from "../ast/objec
 import type { EvalCtx, Part } from "../types.js";
 import { evaluate } from "./evaluate.js";
 import { paramValues, type ValueShape } from "./param-shape.js";
+import { ChunkMemo } from "../chunk-memo.js";
 
 /**
  * The values a parameter takes when no wrapper expansion substituted it (#39): the arguments its callers in the project
@@ -22,7 +23,7 @@ interface Callers {
   unread: boolean;
 }
 
-const callersCache = new WeakMap<Node, Callers>();
+const callersCache = new ChunkMemo<Node, Callers>();
 
 /**
  * Whether an object literal is what a variable with no type of its own holds (`const api = { get(id) {...} }`). A
