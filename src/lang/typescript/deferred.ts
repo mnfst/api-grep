@@ -1,12 +1,8 @@
-import type { DiagnosticsCollector } from "../../report/diagnostics.js";
-import type { DroppedCall, SkippedFile, UnfollowedCall } from "../../report/schema.js";
+import { replayDiagnostics, type DiagnosticEntry, type DiagnosticsSink } from "../../report/diagnostics.js";
 
-/** Where the TypeScript scan reports a file it skipped, a call it did not follow or a call it dropped. */
-export type DiagnosticsSink = Pick<DiagnosticsCollector, "skip" | "unfollow" | "drop">;
+export type { DiagnosticsSink } from "../../report/diagnostics.js";
 
-type Entry = { kind: "skip"; entry: SkippedFile } | { kind: "unfollow"; entry: UnfollowedCall } | { kind: "drop"; entry: DroppedCall };
-
-function sink(list: Entry[]): DiagnosticsSink {
+function sink(list: DiagnosticEntry[]): DiagnosticsSink {
   return {
     skip: (entry) => list.push({ kind: "skip", entry }),
     unfollow: (entry) => list.push({ kind: "unfollow", entry }),
@@ -19,20 +15,25 @@ function sink(list: Entry[]): DiagnosticsSink {
  * detectors reported, file by file, then the calls dropped while building, file by file.
  */
 export class DeferredDiagnostics {
-  private readonly detected: Entry[] = [];
-  private readonly built: Entry[] = [];
+  readonly detected: DiagnosticEntry[] = [];
+  readonly built: DiagnosticEntry[] = [];
   readonly detecting = sink(this.detected);
   readonly building = sink(this.built);
+
+  /** Adds what another log holds (a chunk's, in chunk order), after what this one holds. */
+  append(other: Pick<DeferredDiagnostics, "detected" | "built">): void {
+    this.detected.push(...other.detected);
+    this.built.push(...other.built);
+  }
 
   /** `rank` orders files (paths relative to the scanned directory). */
   flush(diag: DiagnosticsSink, rank: (file: string) => number): void {
     for (const list of [this.detected, this.built]) {
       const sorted = list.map((e, i) => ({ e, i, r: rank(e.entry.file) })).sort((a, b) => a.r - b.r || a.i - b.i);
-      for (const { e } of sorted) {
-        if (e.kind === "skip") diag.skip(e.entry);
-        else if (e.kind === "unfollow") diag.unfollow(e.entry);
-        else diag.drop(e.entry);
-      }
+      replayDiagnostics(
+        sorted.map(({ e }) => e),
+        diag,
+      );
       list.length = 0;
     }
   }

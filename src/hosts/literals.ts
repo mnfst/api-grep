@@ -84,7 +84,16 @@ export class HostLiterals {
    */
   add(text: string, file: string, line: number, language: Language, role?: LiteralRole): void {
     if (this.mentions >= MAX_MENTIONS) return;
-    for (const m of hostsInLiteral(text, role)) {
+    this.mention({ hosts: hostsInLiteral(text, role), file, line, language });
+  }
+
+  /** Literals another thread read, added as if read here, in the order given. */
+  replay(literals: ReadLiteral[]): void {
+    for (const l of literals) if (this.mentions < MAX_MENTIONS) this.mention(l);
+  }
+
+  private mention({ hosts, file, line, language }: ReadLiteral): void {
+    for (const m of hosts) {
       this.mentions++;
       const at = { file, line: line + m.lineOffset };
       const s = this.seen.get(m.host);
@@ -97,5 +106,30 @@ export class HostLiterals {
       const order = file.localeCompare(s.first.file) || at.line - s.first.line;
       if (order < 0) Object.assign(s, { first: at, language });
     }
+  }
+}
+
+/** Where a scan's string literals go: its `HostLiterals`, or a `HostRecording` handed back by a worker thread. */
+export type HostSink = Pick<HostLiterals, "add" | "replay">;
+
+/** The hosts one literal names, where it is. */
+export interface ReadLiteral {
+  hosts: HostMention[];
+  file: string;
+  line: number;
+  language: Language;
+}
+
+/** The literals a worker thread read, in the order it read them, for `HostLiterals.replay`. */
+export class HostRecording implements HostSink {
+  readonly literals: ReadLiteral[] = [];
+
+  add(text: string, file: string, line: number, language: Language, role?: LiteralRole): void {
+    const hosts = hostsInLiteral(text, role);
+    if (hosts.length > 0) this.literals.push({ hosts, file, line, language });
+  }
+
+  replay(literals: ReadLiteral[]): void {
+    this.literals.push(...literals);
   }
 }

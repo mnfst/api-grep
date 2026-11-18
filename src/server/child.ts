@@ -22,7 +22,7 @@ export interface ChildResult {
 }
 
 /** Variables a child keeps from the server: none of its secrets. */
-const KEPT = ["PATH", "TMPDIR", "LANG", "API_GREP_BUILD", "API_GREP_MAX_ARCHIVE_MB", "API_GREP_MAX_UNPACKED_MB", "API_GREP_MAX_FILES"];
+const KEPT = ["PATH", "TMPDIR", "LANG", "API_GREP_BUILD", "API_GREP_THREADS", "API_GREP_MAX_ARCHIVE_MB", "API_GREP_MAX_UNPACKED_MB", "API_GREP_MAX_FILES"];
 
 /**
  * A child's environment: a few variables, no heap respawn, no colors, no git (the archive could configure it), and its

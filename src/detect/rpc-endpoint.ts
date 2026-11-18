@@ -18,6 +18,7 @@ import {
   type Construction,
   type Endpoint,
 } from "./endpoint.js";
+import { ChunkMemo } from "../chunk-memo.js";
 
 /**
  * The endpoint of a JSON-RPC client call (#52): the URL a client is built with (`new Connection(url)`, `new
@@ -105,7 +106,7 @@ function projectRpcEndpoint(project: Project, reg: RegistryEntry): Endpoint | nu
   return out.length === 1 ? out[0]! : {};
 }
 
-const projectCache = new WeakMap<Project, Map<RegistryEntry, Endpoint | null>>();
+const projectCache = new ChunkMemo<Project, Map<RegistryEntry, Endpoint | null>>();
 
 export function cachedProjectEndpoint(project: Project, reg: RegistryEntry): Endpoint | null {
   let byEntry = projectCache.get(project);

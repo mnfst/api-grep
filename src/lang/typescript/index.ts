@@ -1,31 +1,23 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
-import { boundedResolutionHost } from "../../bounded-fs.js";
-import { defaultRegistry, type Registry } from "../../detect/registry/index.js";
+import type { Registry } from "../../detect/registry/index.js";
 import { relativePosix } from "../../files.js";
 import { languageOf } from "../../language.js";
-import { PackageJsonReader } from "../../package-json.js";
-import { leftOutOf, scopeOf, tsFiles, type CheckerLanguage, type Scope, type Unreadable } from "../../project.js";
+import type { PackageJsonReader } from "../../package-json.js";
+import type { TsInit } from "../../parallel/messages.js";
+import { TaskQueue, type ScanPool } from "../../parallel/pool.js";
+import { leftOutOf, tsFiles, type CheckerLanguage, type Scope, type Unreadable } from "../../project.js";
 import type { Call } from "../../report/schema.js";
 import { formCall } from "../html/forms.js";
 import type { LanguageFrontEnd, LanguageScanInput, LanguageScanResult } from "../types.js";
 import { Merged } from "./batched.js";
 import { BATCH_BYTES, packBatches, projectOrder, sizeOf } from "./batches.js";
-import { declaredPackages, importsCoverage } from "./coverage.js";
-import { fileGroups, type FileGroups } from "./graph.js";
+import { chunkRanges } from "./chunks.js";
+import { chunkCtx, graphInput, tsSetup, type TsSetup } from "./context.js";
+import { importsCoverage } from "./coverage.js";
+import { fileGroups, type FileGroups, type FileLinks } from "./graph.js";
+import { ready, scanBatchesInPool } from "./pooled.js";
 
-/** npm packages declared by the package.json files between a file and the scanned directory, read once per directory. */
-function declaredNear(rootDir: string, packages: PackageJsonReader): (file: string) => Set<string> {
-  const memo = new Map<string, Set<string>>();
-  return (file) => {
-    const dir = path.dirname(file);
-    let out = memo.get(dir);
-    if (!out) memo.set(dir, (out = declaredPackages(rootDir, [file], packages)));
-    return out;
-  };
-}
-
-const CHECKER_LANGUAGES: CheckerLanguage[] = ["typescript", "javascript", "html"];
+export const CHECKER_LANGUAGES: CheckerLanguage[] = ["typescript", "javascript", "html"];
 
 /** Form submissions of the HTML pages in scope whose inline scripts could be read (a skipped page sends nothing). */
 function formCalls(scope: Scope, pages: string[], scanned: Set<string>): Call[] {
@@ -53,46 +45,53 @@ function sourceFiles(scope: Scope): string[] {
   return scope.files.filter((f) => !unreadable.has(f) && (!scope.html.has(f) || !!scope.html.get(f)?.script));
 }
 
-function textOf(scope: Scope): (file: string) => string | undefined {
-  return (file) => {
-    const doc = scope.html.get(file);
-    if (doc) return doc.script || undefined;
-    try {
-      return readFileSync(file, "utf8");
-    } catch {
-      return undefined;
-    }
-  };
+/** Files in scope per links task: what the file graph reads of them is read on the pool's threads. */
+const LINKS_PER_TASK = 400;
+
+/** What the file graph needs of each file in scope, read on the pool's threads, in order. */
+async function readLinks(pool: ScanPool, files: string[], init: TsInit): Promise<FileLinks[]> {
+  const queue = new TaskQueue();
+  const slices: Promise<FileLinks[]>[] = [];
+  for (let i = 0; i < files.length; i += LINKS_PER_TASK) {
+    const slice = files.slice(i, i + LINKS_PER_TASK);
+    slices.push(queue.run<"links">((w) => ({ kind: "links", files: slice, init: ready(w) ? undefined : init })));
+  }
+  pool.add(queue);
+  return (await Promise.all(slices)).flat();
 }
 
 /** A repository whose source fits in one batch is one group: reading every file's imports first would only cost time. */
-function groupsOf(files: string[], scope: Scope, budget: number): FileGroups {
+async function groupsOf(files: string[], scope: Scope, budget: number, pool: ScanPool | undefined, init: TsInit): Promise<FileGroups> {
   if (files.reduce((a, f) => a + sizeOf(f), 0) <= budget) return { groups: [files.map((_, i) => i)], groupOf: () => undefined };
-  return fileGroups({ files, options: scope.options, optionsFor: (f) => scope.aliases.optionsFor(f), textOf: textOf(scope), host: boundedResolutionHost(scope.root) });
+  const known = pool ? await readLinks(pool, files, init) : undefined;
+  return fileGroups({ ...graphInput(scope, files), known: known && ((i) => known[i]) });
 }
 
 /**
  * Scans the files in batches of files that can see each other, each in a project of its own (#68): a large monorepo
  * no longer holds every syntax tree and type at once. A batch reads its files in the order a single project would.
+ * With a pool, the chunks of the batches run on its worker threads; the report is the same.
  */
-function scanBatches(scope: Scope, input: LanguageScanInput, registry: Registry, packages: PackageJsonReader): Merged {
+async function scanBatches(setup: TsSetup, input: LanguageScanInput, languages: CheckerLanguage[]): Promise<Merged> {
+  const { scope } = setup;
   const files = sourceFiles(scope);
   const budget = input.opts.batchBytes ?? BATCH_BYTES;
-  const { groups, groupOf } = groupsOf(files, scope, budget);
-  const order = projectOrder(files);
+  const init = { languages, full: !input.changed };
+  const { groups, groupOf, roots } = await groupsOf(files, scope, budget, input.pool, init);
   const merged = new Merged();
   const ctx = {
+    ...chunkCtx(setup, input.opts.wrappers, groupOf, !input.changed),
     scope,
-    registry,
-    build: { rootDir: scope.dir, envHints: scope.envHints, sdkVersion: (file: string, name: string) => packages.versionOf(file, name) },
-    wrappers: input.opts.wrappers !== false,
     changed: input.changed,
-    declared: declaredNear(scope.dir, packages),
-    groupOf,
-    order,
+    order: projectOrder(files),
     hosts: input.hosts,
+    chunkBytes: input.opts.chunkBytes,
   };
-  for (const batch of packBatches(files, groups, budget, input.changed)) merged.scanBatch(batch, ctx);
+  const batches = packBatches(files, groups, budget, input.changed);
+  // one chunk of work gains nothing from another thread
+  const chunks = batches.reduce((n, b) => n + chunkRanges(b, ctx.chunkBytes).length, 0);
+  if (input.pool && chunks > 1) await scanBatchesInPool(input.pool, batches, merged, ctx, init, { roots: roots && [...roots] });
+  else for (const batch of batches) merged.scanBatch(batch, ctx);
   return merged;
 }
 
@@ -145,15 +144,13 @@ function finish(scope: Scope, merged: Merged, input: LanguageScanInput, registry
   return { calls, files: fileCounts([...seen, ...plainPages], [...scanned, ...plainPages]), coverage };
 }
 
-function scanTypeScript(input: LanguageScanInput): LanguageScanResult | undefined {
+async function scanTypeScript(input: LanguageScanInput): Promise<LanguageScanResult | undefined> {
   const { rootDir, opts } = input;
   const languages = CHECKER_LANGUAGES.filter((l) => input.languages.includes(l));
   // a directory without TypeScript, JavaScript or HTML (a Python repository) never pays for a ts-morph Project
   if (tsFiles(rootDir, undefined, [], languages).length === 0) return undefined;
-  const registry = opts.registry ?? defaultRegistry();
-  const scope = scopeOf({ dir: rootDir, tsconfig: opts.tsconfig, include: opts.include, exclude: opts.exclude, languages });
-  const packages = new PackageJsonReader(rootDir);
-  return finish(scope, scanBatches(scope, input, registry, packages), input, registry, packages);
+  const setup = tsSetup(rootDir, opts, languages);
+  return finish(setup.scope, await scanBatches(setup, input, languages), input, setup.registry, setup.packages);
 }
 
-export const typescript: LanguageFrontEnd = { ids: CHECKER_LANGUAGES, ecosystem: "npm", scan: (input) => Promise.resolve(scanTypeScript(input)) };
+export const typescript: LanguageFrontEnd = { ids: CHECKER_LANGUAGES, ecosystem: "npm", pooled: true, scan: scanTypeScript };

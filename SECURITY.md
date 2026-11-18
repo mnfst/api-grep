@@ -24,8 +24,11 @@ tested in [`tests/e2e/security.e2e.test.ts`](tests/e2e/security.e2e.test.ts).
 
 ## Dependencies
 
-CI runs `pnpm audit --prod --audit-level high`. One advisory is ignored in `package.json`
-(`pnpm.auditConfig`): [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)
-in `braces`, reached through `fast-glob`, has no fixed version and only applies to glob
-patterns, which come from the user's own `--include` / `--exclude`. Dependabot proposes
-dependency and GitHub Actions updates.
+CI runs `pnpm audit --prod --audit-level high`. Two advisories are ignored in `package.json`
+(`pnpm.auditConfig`), both without a fixed version and both about glob patterns, which come from
+the user's own `--include` / `--exclude` (the server takes none, and api-grep's own patterns have
+no extglob): [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) in
+`braces`, reached through `fast-glob`, and
+[GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) in `picomatch` (a
+pattern such as `+(*)`), used directly and through `fast-glob`. Dependabot proposes dependency
+and GitHub Actions updates.

@@ -2,6 +2,7 @@ import { Node, SyntaxKind, VariableDeclarationKind, type Expression, type Variab
 import { assignmentsTo } from "./assignments.js";
 import { guardedValue } from "./expr.js";
 import { identifierOrigin, packageFromSpecifier } from "./origin.js";
+import { ChunkMemo } from "../chunk-memo.js";
 
 export interface LoadedModule {
   package: string;
@@ -9,7 +10,7 @@ export interface LoadedModule {
 }
 
 const MAX_DEPTH = 4;
-const MEMO = new WeakMap<VariableDeclaration, LoadedModule | null>();
+const MEMO = new ChunkMemo<VariableDeclaration, LoadedModule | null>();
 
 /** `require("pkg")` / `import("pkg")` (awaited or not): the package and how much of it the value is. */
 function loaderCall(e: Expression): LoadedModule | undefined {

@@ -1,44 +1,31 @@
-import type { SourceFile } from "ts-morph";
-import type { BuildCtx } from "../../build-call.js";
-import { ReceiverResolver } from "../../detect/receiver.js";
-import type { Registry } from "../../detect/registry/index.js";
 import { selectChanged } from "../../git.js";
-import type { HostLiterals } from "../../hosts/literals.js";
-import { loadBatch, type Scope, type Unreadable } from "../../project.js";
+import type { HostSink } from "../../hosts/literals.js";
+import type { Scope, Unreadable } from "../../project.js";
 import type { Call } from "../../report/schema.js";
-import { setDocumentRoot } from "../../resolve/graphql-source.js";
-import { MAX_INSTANTIATIONS, MAX_TYPES, relieve } from "./checker-budget.js";
-import { importedPackages } from "./coverage.js";
+import { chunkRanges, OpenBatch, type ChunkCtx, type ChunkResult } from "./chunks.js";
 import { DeferredDiagnostics } from "./deferred.js";
-import { collectHostLiterals } from "./host-literals.js";
-import { buildAll, detectAll } from "./detect-all.js";
 
-/**
- * A quarter of the checker budget: a project whose detection made that many types or instantiations drops its checker
- * before the calls are built (a monorepo of one 35 MB group otherwise built its calls with 150,000 types still held, the
- * heap at its 2 GB limit). A count, as `relieve`'s own: the report depends on the input only.
- */
-const BUILD_RELIEF = { types: MAX_TYPES / 4, instantiations: MAX_INSTANTIATIONS / 4 };
-
-export interface BatchCtx {
+export interface BatchCtx extends ChunkCtx {
   scope: Scope;
-  registry: Registry;
-  build: BuildCtx;
-  wrappers: boolean;
   changed?: Set<string>;
-  /** npm packages declared by the manifests around a file. */
-  declared: (file: string) => Set<string>;
-  groupOf: (file: string) => number | undefined;
   /** Rank of each file in scope in a single project: a batch reads its files in that order. */
   order: Map<string, number>;
-  hosts?: HostLiterals;
+  hosts?: HostSink;
+  /** Bytes of source per chunk (`CHUNK_BYTES`). */
+  chunkBytes?: number;
 }
 
-const paths = (files: SourceFile[]): string[] => files.map((sf) => sf.getFilePath() as string);
+/** A batch's files to scan, once the batches before it claimed theirs. */
+export interface Claimed {
+  /** The files to scan (absolute paths), in a single project's order. */
+  selected: string[];
+  /** Their chunks, `[from, to)` ranges of `selected`. */
+  chunks: [number, number][];
+}
 
 /**
  * What the batches of a scan found. Each batch has a project of its own, dropped once its calls are built: only plain
- * data (calls, diagnostics, imported packages) outlives it.
+ * data (calls, diagnostics, imported packages) outlives it. Batches are claimed, and chunks added, in batch order.
  */
 export class Merged {
   readonly calls: Call[] = [];
@@ -52,29 +39,38 @@ export class Merged {
   readonly imports = new Map<string, Set<string>>();
   readonly log = new DeferredDiagnostics();
 
-  scanBatch(files: string[], ctx: BatchCtx): void {
-    const loaded = loadBatch(ctx.scope, files);
-    setDocumentRoot(loaded.project, ctx.scope.dir);
-    this.unreadable.push(...loaded.unreadable);
-    const rank = (sf: SourceFile): number => ctx.order.get(sf.getFilePath()) ?? Number.MAX_SAFE_INTEGER;
-    // a file in scope is scanned by its own batch (with the files that see it); a file of the scanned directory out of
-    // scope that a batch imports (a minified script) by the first batch importing it
+  /**
+   * The files a batch scans, given what its project loaded (`paths`) and the files it was made of. A file in scope is
+   * scanned by its own batch (with the files that see it); a file of the scanned directory out of scope that a batch
+   * imports (a minified script), by the first batch importing it.
+   */
+  claim(batch: { paths: string[]; unreadable: Unreadable[] }, files: string[], ctx: Pick<BatchCtx, "order" | "chunkBytes">, select?: (own: string[]) => string[]): Claimed {
+    this.unreadable.push(...batch.unreadable);
+    const rank = (p: string): number => ctx.order.get(p) ?? Number.MAX_SAFE_INTEGER;
     const mine = new Set(files);
     const done = new Set(this.loaded);
-    const isOwn = (p: string): boolean => mine.has(p) || (!ctx.order.has(p) && !done.has(p));
-    const own = loaded.files.filter((sf) => isOwn(sf.getFilePath())).sort((a, b) => rank(a) - rank(b));
-    this.loaded.push(...paths(own));
-    const selected = ctx.changed ? selectChanged(own, ctx.changed) : own;
-    this.selected.push(...paths(selected));
-    const receivers = new ReceiverResolver(selected, ctx.registry, ctx.declared, ctx.groupOf);
-    const { raws, scanned } = detectAll(selected, { rootDir: ctx.scope.dir, registry: ctx.registry, receivers, wrappers: ctx.wrappers, diag: this.log.detecting });
-    // the types detection made are mostly not the ones building reads: a large project builds with a new checker
-    relieve(loaded.project, BUILD_RELIEF);
-    this.calls.push(...buildAll(raws, ctx.build, this.log.building));
-    for (const sf of scanned) {
-      this.scanned.push(sf.getFilePath());
-      if (!ctx.changed) this.imports.set(sf.getFilePath(), importedPackages(sf));
-      if (ctx.hosts) collectHostLiterals(sf, ctx.scope.dir, ctx.hosts);
-    }
+    const own = batch.paths.filter((p) => mine.has(p) || (!ctx.order.has(p) && !done.has(p))).sort((a, b) => rank(a) - rank(b));
+    this.loaded.push(...own);
+    const selected = select ? select(own) : own;
+    this.selected.push(...selected);
+    return { selected, chunks: chunkRanges(selected, ctx.chunkBytes) };
+  }
+
+  /** What a chunk found, after the chunks before it. */
+  add(chunk: ChunkResult, hosts?: HostSink): void {
+    this.calls.push(...chunk.calls);
+    this.scanned.push(...chunk.scanned);
+    for (const [file, packages] of chunk.imports) this.imports.set(file, new Set(packages));
+    hosts?.replay(chunk.hosts);
+    this.log.append(chunk);
+  }
+
+  /** Loads a batch and runs its chunks one after the other, in this thread. */
+  scanBatch(files: string[], ctx: BatchCtx): void {
+    const batch = new OpenBatch(ctx.scope, files);
+    const changed = ctx.changed;
+    const select = changed ? (own: string[]): string[] => selectChanged(batch.sourceFiles(own), changed).map((sf) => sf.getFilePath() as string) : undefined;
+    const { selected, chunks } = this.claim(batch, files, ctx, select);
+    for (const range of chunks) this.add(batch.run(selected, range, ctx), ctx.hosts);
   }
 }

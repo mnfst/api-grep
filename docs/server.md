@@ -41,7 +41,8 @@ removed. Without a token the server only answers requests addressed to `localhos
 | `API_GREP_MAX_UNPACKED_MB`, `API_GREP_MAX_FILES` | 2048, 200000 | largest unpacked size and entry count of one archive |
 | `API_GREP_SCAN_TIMEOUT_S` | 900 | the scan process is killed after it |
 | `API_GREP_MAX_REPORT_MB` | 256 | largest report |
-| `API_GREP_HEAP_MB` | 8192 | heap of each scan process; keep it below the memory the server has |
+| `API_GREP_HEAP_MB` | 8192 | heap of each thread of a scan; keep it below the memory the server has |
+| `API_GREP_THREADS` | one per core | threads of each scan (`--threads`); `1` scans in one thread |
 
 Logs give the route, status and duration of each request, never a path or a value from an archive.
 

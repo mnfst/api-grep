@@ -3,6 +3,7 @@ import { unwrap } from "../ast/expr.js";
 import { getProp } from "../ast/object.js";
 import type { Callee, MethodSpec, RegistryEntry } from "../types.js";
 import { describeCallee } from "./callee.js";
+import { ChunkMemo } from "../chunk-memo.js";
 
 /**
  * SDKs configured once, away from their calls (`Bugsnag.start({ endpoints })` at startup, then `Bugsnag.notify(err)`
@@ -21,7 +22,7 @@ export function turnedOff(args: readonly Expression[], spec: MethodSpec): boolea
   return !!value && unwrap(value).getKind() === SyntaxKind.FalseKeyword;
 }
 
-const memo = new WeakMap<Project, Map<string, CallExpression[]>>();
+const memo = new ChunkMemo<Project, Map<string, CallExpression[]>>();
 
 /** The project's calls of the package's own setup functions (`Bugsnag.start(...)`), as the code imports it. */
 function setupCalls(project: Project, pkg: string, names: string[]): CallExpression[] {

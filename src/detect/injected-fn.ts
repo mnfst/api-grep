@@ -3,6 +3,7 @@ import { constructorAssignment, enclosingClass, fieldAssignments, parameterPrope
 import { unwrap } from "../ast/expr.js";
 import { isFunctionLike, type FunctionLike } from "../ast/function.js";
 import { declarationOf } from "./client-cache.js";
+import { ChunkMemo } from "../chunk-memo.js";
 
 /**
  * Functions injected into a class (#98): `constructor(private readonly getProvider: (chainId: number) => Provider)`,
@@ -53,7 +54,7 @@ function constructionsOf(cls: ClassDeclaration): Node[] {
   return out;
 }
 
-const known = new WeakMap<ClassDeclaration, Map<string, FunctionLike[] | null>>();
+const known = new ChunkMemo<ClassDeclaration, Map<string, FunctionLike[] | null>>();
 
 function functionsPassed(cls: ClassDeclaration, field: string): FunctionLike[] | null {
   let byField = known.get(cls);

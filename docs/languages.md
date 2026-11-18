@@ -89,6 +89,19 @@ ordered by their text, not by when the checker first met them, and the propertie
 keys by name: a shape no longer depends on which other files a checker read. The receiver resolver (#37) counts its 50
 callers among the calls of the function's group.
 
+A repository with more than one chunk of source (`CHUNK_BYTES`, 2 MB) is scanned on worker threads (`src/parallel/`,
+`--threads`, `API_GREP_THREADS`, one per core by default). Every front end but this one runs whole on a thread, what it
+reports kept there (`DiagnosticsRecording`, `HostRecording`) and handed to the scan in report order. This front end
+spreads its own work: the file graph's reading of each file (`LinkReader`), then the chunks of each batch. A batch's
+files to scan are cut into chunks of about 2 MB (`chunks.ts`); a chunk starts with a new checker and none of the caches
+of what a checker answered (`ChunkMemo`, `src/chunk-memo.ts`), so it finds the same whichever thread runs it after
+whichever chunks, and results are added in batch and chunk order: the report on several threads is the one on one
+(`tests/threads.test.ts`). A new cache of anything the checker answered must be a `ChunkMemo`; a cache of the syntax
+alone may stay a `WeakMap`. A thread loads the batch of each chunk it runs (once while it keeps it), so every thread
+working on a batch holds its syntax trees: the threads hold at most 60% of the memory in projects (about 90 bytes of
+heap per byte of source, `heldBytesBudget` in `pooled.ts`). A smaller repository, a `--changed-since` scan and a scan
+with a registry given in code run in the calling thread.
+
 - **TypeScript** (`.ts`, `.tsx`, `.mts`, `.cts`). A `.ts` file that is XML (Qt Linguist translations) or binary (MPEG
   transport streams) is not TypeScript and is left out.
 - **JavaScript** (`.js`, `.jsx`, `.mjs`, `.cjs`) with `allowJs`: the checker follows CommonJS (`require`,

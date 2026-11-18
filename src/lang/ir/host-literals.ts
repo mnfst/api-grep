@@ -1,4 +1,4 @@
-import { MAX_SOURCE_CHARS, type HostLiterals } from "../../hosts/literals.js";
+import { MAX_SOURCE_CHARS, type HostSink } from "../../hosts/literals.js";
 import type { Language } from "../../report/schema.js";
 import type { SyntaxNode } from "../tree-sitter.js";
 import { literalRole } from "./host-context.js";
@@ -30,7 +30,7 @@ export function collectHostLiterals(
   root: SyntaxNode,
   language: Language,
   file: string,
-  hosts: HostLiterals,
+  hosts: HostSink,
   tests: TestRanges = [],
   lineOf: (line: number) => number = (line) => line,
 ): void {

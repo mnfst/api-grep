@@ -44,6 +44,38 @@ export class DiagnosticsCollector {
   }
 }
 
+/** Where a front end reports a file it skipped, a call it did not follow or a call it dropped. */
+export type DiagnosticsSink = Pick<DiagnosticsCollector, "skip" | "unfollow" | "drop">;
+
+/** One report to a `DiagnosticsSink`, kept to be handed on later. */
+export type DiagnosticEntry = { kind: "skip"; entry: SkippedFile } | { kind: "unfollow"; entry: UnfollowedCall } | { kind: "drop"; entry: DroppedCall };
+
+/** Hands `entries` to `diag` in their order. */
+export function replayDiagnostics(entries: DiagnosticEntry[], diag: DiagnosticsSink): void {
+  for (const e of entries) {
+    if (e.kind === "skip") diag.skip(e.entry);
+    else if (e.kind === "unfollow") diag.unfollow(e.entry);
+    else diag.drop(e.entry);
+  }
+}
+
+/** Keeps what a front end reports in a worker thread, for the scan's own collector to replay in report order. */
+export class DiagnosticsRecording extends DiagnosticsCollector {
+  readonly entries: DiagnosticEntry[] = [];
+
+  override skip(entry: SkippedFile): void {
+    this.entries.push({ kind: "skip", entry });
+  }
+
+  override drop(entry: DroppedCall): void {
+    this.entries.push({ kind: "drop", entry });
+  }
+
+  override unfollow(entry: UnfollowedCall): void {
+    this.entries.push({ kind: "unfollow", entry });
+  }
+}
+
 /** `1 call`, `3 calls`. */
 export function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
