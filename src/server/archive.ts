@@ -37,51 +37,38 @@ async function scanRoot(dest: string): Promise<string> {
   return top.length === 1 && top[0]!.isDirectory() ? path.join(dest, top[0]!.name) : dest;
 }
 
+/** The archive's chunks, refused past `maxBytes`; `input` stays open when the reading stops early. */
+async function* limited(input: Readable, maxBytes: number): AsyncGenerator<Uint8Array> {
+  let bytes = 0;
+  for await (const chunk of input.iterator({ destroyOnReturn: false }) as AsyncIterable<Buffer>) {
+    bytes += chunk.length;
+    if (bytes > maxBytes) throw tooLarge(`more than ${maxBytes / MB} MB`);
+    yield chunk;
+  }
+}
+
 /**
  * Unpacks a gzip-compressed tar archive into `dest` and returns the directory to scan. The archive is untrusted: only
  * files and directories are written, never links, devices or `.git`; an absolute or `..` path, a corrupt archive or
  * one past a limit fails the whole request (`strict`), and node-tar stops archives that inflate over 1000 times.
  */
 export async function unpackArchive(input: Readable, dest: string, limits: Limits): Promise<string> {
-  let archiveBytes = 0;
   let unpackedBytes = 0;
   let entries = 0;
-  const unpack = extract({
-    cwd: dest,
-    strict: true,
-    preserveOwner: false,
-    filter: (entryPath, entry) => {
-      const e = entry as ReadEntry;
-      // every entry counts, written or not: skipped ones still cost parsing
-      entries += 1;
-      if (entries > limits.maxEntries) {
-        unpack.abort(tooLarge(`more than ${limits.maxEntries} files`));
-        return false;
-      }
-      if (!KEPT.has(e.type) || gitMetadata(entryPath)) return false;
-      unpackedBytes += e.size ?? 0;
-      if (unpackedBytes <= limits.maxUnpackedBytes) return true;
-      unpack.abort(tooLarge(`more than ${limits.maxUnpackedBytes / MB} MB unpacked`));
-      return false;
-    },
-  });
-  const done = new Promise<void>((resolve, reject) => {
-    unpack.on("error", reject);
-    unpack.on("close", () => resolve());
-  });
-  input.on("data", (chunk: Buffer) => {
-    archiveBytes += chunk.length;
-    if (archiveBytes > limits.maxArchiveBytes) unpack.abort(tooLarge(`more than ${limits.maxArchiveBytes / MB} MB`));
-  });
-  input.on("error", (err) => unpack.abort(err));
-  input.pipe(unpack);
+  /** Throwing stops the extraction with that error. */
+  const filter = (entryPath: string, entry: ReadEntry): boolean => {
+    // every entry counts, written or not: skipped ones still cost parsing
+    entries += 1;
+    if (entries > limits.maxEntries) throw tooLarge(`more than ${limits.maxEntries} files`);
+    if (!KEPT.has(entry.type) || gitMetadata(entryPath)) return false;
+    unpackedBytes += entry.size ?? 0;
+    if (unpackedBytes > limits.maxUnpackedBytes) throw tooLarge(`more than ${limits.maxUnpackedBytes / MB} MB unpacked`);
+    return true;
+  };
   try {
-    await done;
+    await extract({ input: limited(input, limits.maxArchiveBytes), cwd: dest, strict: true, preserveOwner: false, filter });
   } catch (err) {
     throw archiveError(err);
-  } finally {
-    input.unpipe(unpack);
-    input.pause();
   }
   return scanRoot(dest);
 }
