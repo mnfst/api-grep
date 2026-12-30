@@ -2,7 +2,7 @@
  * Builds the Dart grammar's WebAssembly (`src/lang/dart/tree-sitter-dart.wasm`) from the grammar's source at a pinned
  * commit. The npm `tree-sitter-dart` release (1.0.0, 2023) is built for an older tree-sitter and does not load in
  * web-tree-sitter 0.27, so the grammar is built here and committed; the build copies it to `dist/grammars/` with the
- * others (`tsup.config.ts`).
+ * others (`scripts/tsup.config.ts`).
  *
  * The tree-sitter CLI (the `tree-sitter-cli` dev dependency, its binary fetched on first use) compiles it with the
  * wasi-sdk and binaryen releases it pins, so the same commit and CLI give the same bytes:

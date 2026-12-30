@@ -8,8 +8,14 @@
 `--out report.json` writes the same document to a file. It states facts
 about each call (what the code shows and where each part came from, such as `hostKind`,
 `bodySource`, `optionsOpaque` and `dynamic`) and gives no score or verdict: any
-judgement is left to the consumer. For the Stripe example of the [README](../README.md#example), with `--examples 1`, shown as YAML with
-one comment per field and the second call left out:
+judgement is left to the consumer. For this call:
+
+```ts
+// billing/stripe.ts
+return stripe.customers.create({ email, name: "Ada", metadata: { userId } });
+```
+
+the report, with `--examples 1`, shown as YAML with one comment per field:
 
 ```yaml
 $schema: https://raw.githubusercontent.com/okapi-hq/api-grep/main/schema/report.v1.json

@@ -3,7 +3,7 @@ import { readFileSync, statSync } from "node:fs";
 /**
  * The reference inventory: one row per call site. `repo`, `file` (relative to the repository root) and `line` are
  * required; `service` (who the call talks to), `kind` (`third-party` or `internal`) and `target` (a host, an SDK
- * method: never read) are optional. Format and rules: eval/README.md.
+ * method: never read) are optional. Format and rules: scripts/eval/README.md.
  */
 export interface InventoryEntry {
   repo: string;

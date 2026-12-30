@@ -80,7 +80,7 @@ async function runScan(dir: string, flags: ScanFlags): Promise<void> {
   if (flags.out) writeFileSync(flags.out, serializeReport(report));
   if (flags.json) process.stdout.write(`${serializeReport(report)}\n`);
   else if (flags.curl) process.stdout.write(toCurl(report));
-  else process.stdout.write(toTable(report));
+  else process.stdout.write(toTable(report, { width: process.stdout.columns }));
   // 0: complete scan, 2: partial scan (the report is still written), 1: fatal error (see the catch below)
   process.exitCode = report.diagnostics?.complete === false ? 2 : 0;
 }
@@ -116,7 +116,7 @@ export function buildProgram(): Command {
     });
   program
     .command("serve")
-    .description("scan archives over HTTP: POST a .tar.gz to /v1/scan and get the JSON report (see the README)")
+    .description("scan archives over HTTP: POST a .tar.gz to /v1/scan and get the JSON report (see docs/server.md)")
     .option("--host <address>", "address to listen on (default: API_GREP_HOST or 127.0.0.1)")
     .option("--port <n>", "port to listen on, 0 for any free one (default: API_GREP_PORT, PORT or 8080)", port)
     .action((flags: { host?: string; port?: number }) => serve(flags, process.argv[1]!));

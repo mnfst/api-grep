@@ -1,12 +1,12 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Call, Report } from "../src/report/schema.js";
+import type { Call, Report } from "../../src/report/schema.js";
 
 /**
  * Labeling protocol:
- *   pnpm eval:score sample <repo> [n]   -> writes eval/label/<repo>.csv with n calls stratified by hostKind
- *   pnpm eval:score                     -> scores every eval/label/*.csv against eval/out/<repo>.json
+ *   pnpm eval:score sample <repo> [n]   -> writes scripts/eval/label/<repo>.csv with n calls stratified by hostKind
+ *   pnpm eval:score                     -> scores every scripts/eval/label/*.csv against scripts/eval/out/<repo>.json
  *
  * CSV columns: id,file,line,provider,method,path,hostKind,is_call,provider_ok,path_ok,body_ok,notes
  *   is_call / provider_ok / path_ok: y | n
@@ -36,7 +36,7 @@ function sample(repo: string, n: number): void {
   const rows = picked.slice(0, n).map((c) => [c.id, c.location.file, String(c.location.line), c.provider, c.method, c.pathTemplate, c.hostKind, "", "", "", "", ""].map(csvEscape).join(","));
   const header = "id,file,line,provider,method,path,hostKind,is_call,provider_ok,path_ok,body_ok,notes";
   writeFileSync(path.join(labelDir, `${repo}.csv`), `${header}\n${rows.join("\n")}\n`);
-  process.stdout.write(`wrote ${rows.length} rows to eval/label/${repo}.csv\n`);
+  process.stdout.write(`wrote ${rows.length} rows to scripts/eval/label/${repo}.csv\n`);
 }
 
 function parseCsv(text: string): Record<string, string>[] {

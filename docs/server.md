@@ -60,4 +60,4 @@ push to main whose commits call for one (`fix:` a patch, `feat:` a minor, a brea
 `vX.Y.Z`, released on GitHub with its notes, and published. The version an image reports is
 `<version>+<commit>` (`1.4.0+f71db3312345`), the latest release and the commit built, so every report names the exact
 code that wrote it; the same comes from `API_GREP_BUILD` outside Docker. A build from source reports
-`0.0.0-development`. `docker build --build-arg API_GREP_COMMIT=$(git rev-parse --short=12 HEAD) .` builds it locally.
+`0.0.0-development`. `docker build --build-arg API_GREP_COMMIT=$(git rev-parse --short=12 HEAD) -f docker/Dockerfile .` builds it locally.

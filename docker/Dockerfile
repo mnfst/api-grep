@@ -10,7 +10,8 @@ WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile --ignore-scripts
-COPY tsconfig.json tsup.config.ts ./
+COPY tsconfig.json ./
+COPY scripts/tsup.config.ts ./scripts/
 COPY src ./src
 COPY schema ./schema
 RUN pnpm build

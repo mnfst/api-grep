@@ -1,7 +1,7 @@
 {
   "name": "api-grep",
   "version": "0.0.0-development",
-  "description": "Outbound HTTP/SDK call extractor for TypeScript, JavaScript, Python, PHP, Kotlin, Java, Go, Rust, shell and HTML repositories",
+  "description": "Find every API your code calls, without running it. Static analysis for TypeScript, JavaScript, Python, PHP, Go, Java, Kotlin, Rust, Dart, shell and HTML.",
   "keywords": [
     "typescript",
     "html",
@@ -31,7 +31,7 @@
     "url": "git+https://github.com/okapi-hq/api-grep.git"
   },
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "author": "Okapi",
   "packageManager": "pnpm@10.32.1",
   "engines": {
@@ -55,23 +55,23 @@
     "schema"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsup --config scripts/tsup.config.ts",
     "dev": "tsx src/cli.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:e2e": "pnpm build && vitest run --config vitest.e2e.config.ts",
-    "eval": "node --max-old-space-size=2048 --import tsx eval/run.ts",
-    "eval:score": "tsx eval/score.ts",
-    "eval:inventory": "node --max-old-space-size=2048 --import tsx eval/inventory.ts",
+    "test": "vitest run --config tests/vitest.config.ts",
+    "test:watch": "vitest --config tests/vitest.config.ts",
+    "test:e2e": "pnpm build && vitest run --config tests/e2e/vitest.config.ts",
+    "eval": "node --max-old-space-size=2048 --import tsx scripts/eval/run.ts",
+    "eval:score": "tsx scripts/eval/score.ts",
+    "eval:inventory": "node --max-old-space-size=2048 --import tsx scripts/eval/inventory.ts",
     "gen:registry": "tsx scripts/gen-registry.ts",
     "gen:schema": "tsx scripts/gen-schema.ts",
     "gen:stripe-ports": "tsx scripts/port-stripe.ts",
     "gen:telegram": "tsx scripts/gen-telegram.ts",
     "gen:support": "tsx scripts/gen-support.ts",
     "gen:dart-grammar": "tsx scripts/gen-dart-grammar.ts",
-    "prepare": "husky"
+    "prepare": "husky .github/husky"
   },
   "dependencies": {
     "cli-table3": "^0.6.5",
@@ -116,6 +116,24 @@
   "lint-staged": {
     "*.ts": [
       "eslint --max-warnings 0 --no-warn-ignored"
+    ]
+  },
+  "release": {
+    "branches": [
+      "main"
+    ],
+    "tagFormat": "v${version}",
+    "plugins": [
+      "@semantic-release/commit-analyzer",
+      "@semantic-release/release-notes-generator",
+      [
+        "@semantic-release/github",
+        {
+          "successComment": false,
+          "failComment": false,
+          "releasedLabels": false
+        }
+      ]
     ]
   },
   "pnpm": {

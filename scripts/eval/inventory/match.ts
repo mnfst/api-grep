@@ -1,4 +1,4 @@
-import type { Call } from "../../src/report/schema.js";
+import type { Call } from "../../../src/report/schema.js";
 import type { InventoryEntry } from "./read.js";
 
 /** An inventory entry and the reported call matched to it, if any. */

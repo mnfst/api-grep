@@ -16,6 +16,13 @@ body:
         - HTML
         - Python
         - PHP
+        - Kotlin
+        - Java
+        - Go
+        - Rust
+        - Dart
+        - Shell
+        - MCP configuration
     validations:
       required: true
   - type: textarea
@@ -49,9 +56,9 @@ body:
     id: version
     attributes:
       label: Version or commit
-      placeholder: 0.1.0 / abc1234
+      placeholder: 1.16.0 / abc1234
   - type: input
     id: node
     attributes:
       label: Node.js version
-      placeholder: "22.11.0"
+      placeholder: "24.11.0"
