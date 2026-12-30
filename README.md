@@ -3,9 +3,9 @@
 <p align="center"><b>Find every API your code calls, without running it.</b></p>
 
 <p align="center">
-  <a href="https://github.com/okapi-hq/api-grep/actions/workflows/ci.yml"><img src="https://github.com/okapi-hq/api-grep/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/okapi-hq/api-grep/releases"><img src="https://img.shields.io/github/v/release/okapi-hq/api-grep?color=202eea" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/okapi-hq/api-grep?color=202eea" alt="MIT license"></a>
+  <a href="https://github.com/mnfst/api-grep/actions/workflows/ci.yml"><img src="https://github.com/mnfst/api-grep/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/mnfst/api-grep/releases"><img src="https://img.shields.io/github/v/release/mnfst/api-grep?color=202eea" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/mnfst/api-grep?color=202eea" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -25,14 +25,14 @@ lists each outbound HTTP and SDK call: the provider, the method and path, the fi
 In the repository to scan:
 
 ```sh
-docker run --rm -t -v "$PWD:/repo:ro" ghcr.io/okapi-hq/api-grep scan /repo
+docker run --rm -t -v "$PWD:/repo:ro" ghcr.io/mnfst/api-grep scan /repo
 ```
 
 <details>
 <summary>From source, with Node.js 24+ and pnpm</summary>
 
 ```sh
-git clone https://github.com/okapi-hq/api-grep.git && cd api-grep
+git clone https://github.com/mnfst/api-grep.git && cd api-grep
 pnpm install && pnpm build
 node dist/cli.js scan path/to/your-repo
 ```
@@ -85,7 +85,7 @@ only. The scanned repository is treated as hostile input: see the [security mode
 
 ## Contributing
 
-Missed a call? [Open an issue](https://github.com/okapi-hq/api-grep/issues/new/choose) with a few lines that reproduce
+Missed a call? [Open an issue](https://github.com/mnfst/api-grep/issues/new/choose) with a few lines that reproduce
 it. New SDKs and languages are welcome too: [CONTRIBUTING.md](.github/CONTRIBUTING.md) shows how to add one.
 
 ## License

@@ -22,13 +22,13 @@
     "cli",
     "tree-sitter"
   ],
-  "homepage": "https://github.com/okapi-hq/api-grep#readme",
+  "homepage": "https://github.com/mnfst/api-grep#readme",
   "bugs": {
-    "url": "https://github.com/okapi-hq/api-grep/issues"
+    "url": "https://github.com/mnfst/api-grep/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/okapi-hq/api-grep.git"
+    "url": "git+https://github.com/mnfst/api-grep.git"
   },
   "type": "module",
   "license": "MIT",

@@ -51,8 +51,8 @@ Logs give the route, status and duration of each request, never a path or a valu
 The image runs `api-grep serve` on port 8080 by default, and any other command when given one:
 
 ```sh
-docker run --rm -p 8080:8080 -e API_GREP_TOKEN=<16+ characters> ghcr.io/okapi-hq/api-grep
-docker run --rm -v "$PWD:/repo:ro" ghcr.io/okapi-hq/api-grep scan /repo --json
+docker run --rm -p 8080:8080 -e API_GREP_TOKEN=<16+ characters> ghcr.io/mnfst/api-grep
+docker run --rm -v "$PWD:/repo:ro" ghcr.io/mnfst/api-grep scan /repo --json
 ```
 
 Tags: `main` follows the main branch; `X.Y.Z`, `X.Y`, `X` and `latest` are releases. Releases are automatic: every

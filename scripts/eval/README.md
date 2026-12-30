@@ -4,7 +4,7 @@
   [`results.md`](results.md).
 - `pnpm eval:score` scores hand-labeled samples of those reports ([`label/README.md`](label/README.md)).
 - `pnpm eval:inventory` compares scans with a reference inventory of call sites and prints the totals of the four
-  checks of [#114](https://github.com/okapi-hq/api-grep/issues/114). It is meant for repositories that cannot be
+  checks of [#114](https://github.com/mnfst/api-grep/issues/114). It is meant for repositories that cannot be
   published: the default output is counts only.
 
 ## `pnpm eval:inventory`

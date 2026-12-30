@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please do not open a public issue for security problems. Report them privately through
-[GitHub private vulnerability reporting](https://github.com/okapi-hq/api-grep/security/advisories/new).
+[GitHub private vulnerability reporting](https://github.com/mnfst/api-grep/security/advisories/new).
 
 Include a description of the issue, steps or a snippet to reproduce it, and its impact. You
 should get a first answer within a few days. Fixes are released on `main`, and the report is
