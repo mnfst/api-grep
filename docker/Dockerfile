@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # api-grep as an HTTP server (`serve`, the default command) or as the CLI:
-#   docker run --rm -p 8080:8080 -e API_GREP_TOKEN=<16+ characters> ghcr.io/okapi-hq/api-grep
-#   docker run --rm -v "$PWD:/repo:ro" ghcr.io/okapi-hq/api-grep scan /repo --json
+#   docker run --rm -p 8080:8080 -e API_GREP_TOKEN=<16+ characters> ghcr.io/mnfst/api-grep
+#   docker run --rm -v "$PWD:/repo:ro" ghcr.io/mnfst/api-grep scan /repo --json
 ARG NODE_IMAGE=node:24-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
 
 # The bundle and the tree-sitter grammars (copied from devDependencies into dist/grammars).
@@ -10,7 +10,8 @@ WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile --ignore-scripts
-COPY tsconfig.json tsup.config.ts ./
+COPY tsconfig.json ./
+COPY scripts/tsup.config.ts ./scripts/
 COPY src ./src
 COPY schema ./schema
 RUN pnpm build

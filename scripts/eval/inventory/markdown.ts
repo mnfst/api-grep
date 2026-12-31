@@ -1,4 +1,4 @@
-import { printable } from "../../src/report/printable.js";
+import { printable } from "../../../src/report/printable.js";
 import { SUPABASE, type RepoDetail, type Totals } from "./totals.js";
 
 function pct(num: number, den: number): string {

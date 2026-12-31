@@ -1,7 +1,7 @@
 node_modules/
 dist/
-eval/repos/
-eval/out/
-eval/specs/
+scripts/eval/repos/
+scripts/eval/out/
+scripts/eval/specs/
 *.log
 .DS_Store

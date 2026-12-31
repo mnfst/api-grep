@@ -25,7 +25,7 @@ export function tarball(entries: TarEntry[]): Buffer {
 
 /** `dir` packed as `tar -czf - -C <parent> <name>`: one top-level directory, as `git archive --prefix` writes. */
 export async function packDirectory(parent: string, name: string): Promise<Buffer> {
-  const chunks: Buffer[] = [];
+  const chunks: Uint8Array[] = [];
   for await (const chunk of create({ gzip: true, cwd: parent, portable: true }, [name])) chunks.push(chunk);
   return Buffer.concat(chunks);
 }

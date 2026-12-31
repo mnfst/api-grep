@@ -2,7 +2,7 @@ import { copyFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { defineConfig } from "tsup";
-import { BUILT_GRAMMARS, GRAMMARS } from "./src/lang/grammars.js";
+import { BUILT_GRAMMARS, GRAMMARS } from "../src/lang/grammars.js";
 
 export default defineConfig({
   // the worker threads of a scan load `scan-worker.js` from the directory of the bundle that starts them
@@ -29,5 +29,6 @@ export default defineConfig({
       copyFileSync(file, path.join("dist/grammars", `tree-sitter-${name}.wasm`));
       copyFileSync(file.replace(/\.wasm$/, ".LICENSE"), path.join("dist/grammars", `tree-sitter-${name}.LICENSE`));
     }
+    return Promise.resolve();
   },
 });

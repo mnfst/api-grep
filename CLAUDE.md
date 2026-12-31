@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 Guidance for AI agents working in this repository. Human-facing docs: [README.md](README.md) (short pitch, quick
-start, links: keep it short and put reference material in `docs/`), [CONTRIBUTING.md](CONTRIBUTING.md),
-[docs/detection.md](docs/detection.md) (clients and patterns per language, resolution rules, limitations),
+start, links: keep it short and put reference material in `docs/`), [CONTRIBUTING.md](.github/CONTRIBUTING.md),
+[docs/cli.md](docs/cli.md) (commands, options, limitations), [docs/detection.md](docs/detection.md) (clients and patterns per language, resolution rules, limitations),
 [docs/report.md](docs/report.md) (the report field by field), [docs/server.md](docs/server.md) (server, Docker),
 [docs/security-model.md](docs/security-model.md) (redaction, untrusted input), [docs/languages.md](docs/languages.md)
 (architecture, per-language status, plan), [docs/sdk-support.md](docs/sdk-support.md) (generated SDK matrix).
@@ -24,22 +24,22 @@ pnpm dev scan <dir> [--json] [--language python,php]   # CLI from source
 pnpm dev serve [--port 8080]                           # HTTP server from source (docs/server.md)
 pnpm test                    # vitest: fixture snapshots, recall check, unit tests
 pnpm test:e2e                # builds dist/ and runs the CLI as a subprocess (incl. hostile-repository cases)
-pnpm vitest run -u           # update snapshots after an intended change, then review the diff
+pnpm test -u           # update snapshots after an intended change, then review the diff
 pnpm lint                    # zero warnings; max 300 lines per file, 50 per function
 pnpm typecheck
-pnpm eval:inventory --repos <dir> --inventory <csv|json>   # #114: totals of a reference-inventory evaluation (eval/README.md)
+pnpm eval:inventory --repos <dir> --inventory <csv|json>   # #114: totals of a reference-inventory evaluation (scripts/eval/README.md)
 pnpm build                   # tsup -> dist/, copies tree-sitter grammars to dist/grammars
 pnpm gen:schema              # regenerate schema/report.v1.json after a report schema change (bump SCHEMA_VERSION)
 pnpm gen:support             # regenerate docs/sdk-support.md after a registry / providers.json change
 pnpm gen:stripe-ports        # regenerate ported Stripe registries from src/detect/registry/stripe.json
 pnpm gen:telegram            # regenerate the Telegram registries (every language) from scripts/telegram/
 pnpm gen:dart-grammar        # rebuild src/lang/dart/tree-sitter-dart.wasm from the grammar's pinned commit (no npm release loads)
-docker build --build-arg API_GREP_COMMIT=$(git rev-parse --short=12 HEAD) -t api-grep .   # the image (serve by default)
+docker build --build-arg API_GREP_COMMIT=$(git rev-parse --short=12 HEAD) -t api-grep -f docker/Dockerfile .   # the image (serve by default)
 ```
 
 Run lint, typecheck, test and test:e2e before declaring work done; CI runs the same.
 
-Releases are automatic: every push to main runs semantic-release (`.releaserc.json`, `.github/workflows/docker.yml`),
+Releases are automatic: every push to main runs semantic-release (`release` in `package.json`, `.github/workflows/docker.yml`),
 which tags `vX.Y.Z`, writes the GitHub release and publishes the image with that version. Title commits and pull
 requests as Conventional Commits (`fix:` patch, `feat:` minor, `feat!:` major); never bump `package.json`'s version.
 

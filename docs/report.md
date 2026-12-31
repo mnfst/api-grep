@@ -8,8 +8,14 @@
 `--out report.json` writes the same document to a file. It states facts
 about each call (what the code shows and where each part came from, such as `hostKind`,
 `bodySource`, `optionsOpaque` and `dynamic`) and gives no score or verdict: any
-judgement is left to the consumer. For the Stripe example of the [README](../README.md#example), with `--examples 1`, shown as YAML with
-one comment per field and the second call left out:
+judgement is left to the consumer. For this call:
+
+```ts
+// billing/stripe.ts
+return stripe.customers.create({ email, name: "Ada", metadata: { userId } });
+```
+
+the report, with `--examples 1`, shown as YAML with one comment per field:
 
 ```yaml
 $schema: https://raw.githubusercontent.com/okapi-hq/api-grep/main/schema/report.v1.json
@@ -102,7 +108,7 @@ branches are followed, and so is a parameter of the enclosing function: the lite
 header values read parameters the same way; a header that can take several values lists them in
 `headerAlternatives` (`{ "x-api-version": ["2024-06-01", "2025-01-15"] }`).
 
-A model chosen at run time is often written down where the scan can follow it ([#125](https://github.com/okapi-hq/api-grep/issues/125)),
+A model chosen at run time is often written down where the scan can follow it ([#125](https://github.com/mnfst/api-grep/issues/125)),
 and `values` lists those names too, `dynamic` staying true when some value is still unread:
 
 - defaults the code gives: an env var's (`os.getenv`, `os.environ.get`, `process.env.X ?? "..."`), a fallback
@@ -155,7 +161,7 @@ a JSON body, `?query=`, a batch array, Octokit's `graphql()`), written in a stri
 imported `.graphql` file or a codegen AST object (`{"kind":"Document","definitions":[...]}`, also through `print()`):
 `protocol: graphql` with the operation's `name` (its root fields when anonymous), `type`, and
 `fields`, the sorted leaf paths it selects with aliases resolved and fragments inlined, and `arguments`, the arguments
-written on selected fields by field path ([#56](https://github.com/okapi-hq/api-grep/issues/56)): a literal as its
+written on selected fields by field path ([#56](https://github.com/mnfst/api-grep/issues/56)): a literal as its
 JSON value (an enum value its name), a variable `"$name"`, a computed part of a string `{name}`; a string or number
 under a credential name (`password`, `apiKey`) is `<redacted>`; a path that aliases select with different arguments
 has a list of them; absent when no selected field has any. A persisted query is named by its `operationName`. SOAP is recognized from a `SOAPAction` header, a SOAP 1.2 content type or an `Envelope` body:
@@ -357,7 +363,7 @@ says the server is an A2A agent; a hand-written `GET` of `/.well-known/agent-car
 
 ### SOAP clients
 
-SOAP client libraries ([#58](https://github.com/okapi-hq/api-grep/issues/58)) build the envelope from a WSDL, so the
+SOAP client libraries ([#58](https://github.com/mnfst/api-grep/issues/58)) build the envelope from a WSDL, so the
 call is the operation the code calls: PHP's `SoapClient` (`$client->Track($args)`, `__soapCall('Track', [$args])`,
 `client: php-soap`), Python's zeep (`client.service.Track(Id=x)`, `client: zeep`) and node-soap
 (`client.TrackAsync(args)`, `client.Track(args, cb)`, `client: node-soap`). Each is a `POST` with `operation: { protocol:
@@ -369,7 +375,7 @@ an unknown host. A method a WSDL file of the repository does not declare is not 
 
 ### JSON-RPC clients
 
-JSON-RPC client libraries ([#52](https://github.com/okapi-hq/api-grep/issues/52)) are SDK calls whose operation is
+JSON-RPC client libraries ([#52](https://github.com/mnfst/api-grep/issues/52)) are SDK calls whose operation is
 the RPC method the client method sends, not the method's own name: `connection.getParsedTransaction(sig)` is
 `getTransaction`, `client.readContract(...)` is `eth_call`; a generic transport method reads it from its argument
 (`provider.send("eth_feeHistory", ...)`, `client.request({ method })`, `w3.provider.make_request(...)`). Covered:
@@ -382,7 +388,7 @@ also talk to a browser wallet (`new BrowserProvider(window.ethereum)`, viem `cus
 Web3(window.ethereum)`) or over a WebSocket or IPC socket: those calls are not HTTP requests of the app and are not
 reported, nor is a typed client (`provider: Provider`) in a project that builds one of them.
 
-Since [#78](https://github.com/okapi-hq/api-grep/issues/78), also contract objects: ethers `new Contract(address, abi,
+Since [#78](https://github.com/mnfst/api-grep/issues/78), also contract objects: ethers `new Contract(address, abi,
 runner).balanceOf(owner)` (and `.staticCall()`, `.estimateGas()`, v5 `callStatic`), web3.js
 `contract.methods.balanceOf(owner).call()` / `.send()`, viem `getContract({ client }).read.balanceOf([owner])` /
 `.write`, web3.py `contract.functions.balanceOf(owner).call()` / `.transact()` / `.estimate_gas()`, `caller` and event
@@ -395,7 +401,7 @@ in `sdk.chain` (`Contract.balanceOf`). Also web3.py properties that send a reque
 taking a connection (`getAccount`, `transfer`). Calls to Infura, Alchemy, QuickNode and Helius hosts are named by the
 vendor (`infura`, ...), raw HTTP calls included.
 
-Since [#85](https://github.com/okapi-hq/api-grep/issues/85), also clients reached in other ways. A client kept in a
+Since [#85](https://github.com/mnfst/api-grep/issues/85), also clients reached in other ways. A client kept in a
 cache that a helper fills (`getProvider(chainId)` returning `providers[chainId]`, or a `Map` entry) goes to one host
 when every client the cache may hold agrees on it, else to an unknown host (never the first entry of a table of
 URLs), and gives no call when one of them is a wallet. Also covered: a client held in a context object
@@ -408,7 +414,7 @@ through the connected wallet and are not reported. For contracts: TypeChain fact
 artifact's `abi`), read to tell a view from a transaction. Calls to Solana's public clusters (`api.mainnet-beta.solana.com`,
 `api.devnet.solana.com`, `api.testnet.solana.com`) are named `solana-public-rpc`.
 
-Since [#98](https://github.com/okapi-hq/api-grep/issues/98), for any SDK client: a client handed down by the app's
+Since [#98](https://github.com/mnfst/api-grep/issues/98), for any SDK client: a client handed down by the app's
 own React context (`useContext(RpcContext)`, also through the app's own hook, reads the `value` of its
 `<RpcContext.Provider>` elements: one host when they agree), a value memoized with `useMemo`, a client held in a
 context object given as an untyped parameter (`settle(ctx)` then `ctx.provider.getBalance(...)`: the callers' object),
@@ -420,7 +426,7 @@ dict that a helper fills (`_clients[chain_id] = Web3(...)`) goes to one host onl
 
 ### GraphQL clients
 
-GraphQL client libraries ([#54](https://github.com/okapi-hq/api-grep/issues/54)) are SDK calls (`client: sdk`) whose
+GraphQL client libraries ([#54](https://github.com/mnfst/api-grep/issues/54)) are SDK calls (`client: sdk`) whose
 operation comes from the document they are given: Apollo Client (`client.query` / `mutate` / `watchQuery` /
 `subscribe`, `useQuery`, `useLazyQuery`, `useSuspenseQuery`, `useBackgroundQuery`, `useMutation`, `useSubscription`),
 urql (`client.query` / `mutation` / `subscription`, `useQuery`, `useMutation`, `useSubscription`), graphql-request
@@ -432,7 +438,7 @@ for a plain HTTP call. A hook names no client: it uses the project's client when
 the one its `client` option names), otherwise its host stays `unknown`, as does a subscription's (they usually go
 over a WebSocket of their own).
 
-Relay, Shopify's clients and Python `sgqlc` ([#67](https://github.com/okapi-hq/api-grep/issues/67)) are read the same
+Relay, Shopify's clients and Python `sgqlc` ([#67](https://github.com/mnfst/api-grep/issues/67)) are read the same
 way. Relay (`useLazyLoadQuery`, `usePreloadedQuery`, `useMutation`, `commitMutation`, `fetchQuery`) sends to the URL of
 the one `fetch` in the function its network layer is built with (`new Environment({ network: Network.create(fetchFn)
 })`, also through the functions it calls), the project's one environment, else an `unknown` host; a compiled artifact
@@ -446,7 +452,7 @@ the code gives it: `admin.graphql(...)` from `authenticate.admin(request)` (the 
 or built with `Operation(schema.Query)` and the selections the same function makes on it
 (`op.repository(owner=o).issues(first=10).nodes.title()`).
 
-[#83](https://github.com/okapi-hq/api-grep/issues/83) adds more of them. Plain HTTP calls to `{shop}.myshopify.com`
+[#83](https://github.com/mnfst/api-grep/issues/83) adds more of them. Plain HTTP calls to `{shop}.myshopify.com`
 are the `shopify` provider too. Shopify clients a project factory returns inside an object
 (`const { client } = await clientProvider.online.graphqlClient({ req, res })`) or a class keeps in a field set from its
 constructor (`this.client.graphql(...)`, the client found where the class is built), Hydrogen's
@@ -459,7 +465,7 @@ Relay's `loadQuery(environment, query, variables)` (with a `require("./__generat
 callers' endpoint, else an `unknown` host in a project that declares `sgqlc`) and selections made by a helper given the
 `Operation`.
 
-[#92](https://github.com/okapi-hq/api-grep/issues/92) goes on: Shopify REST records saved or changed through an
+[#92](https://github.com/mnfst/api-grep/issues/92) goes on: Shopify REST records saved or changed through an
 instance (`new shopify.rest.Product({ session })` then `product.save()`, a `POST`, or a `PUT` once the code sets its
 `id`; `order.close()`; Python `shopify.Product(attributes).save()`, `shopify.Product.find(id).destroy()`),
 `admin.rest.resources` of the app packages, resources whose path depends on an owner (`Metafield.all({ session,
@@ -470,7 +476,7 @@ sends the `cartLinesAdd` mutation), Relay's `useQueryLoader(query)` and the refe
 (`usePaginationFragment`, `useRefetchableFragment`: the query generated for the fragment's `@refetchable(queryName)`,
 read from its artifact when the scan has it), when the code keeps the function that sends.
 
-[#102](https://github.com/okapi-hq/api-grep/issues/102) completes them: a Shopify record read with `find`
+[#102](https://github.com/mnfst/api-grep/issues/102) completes them: a Shopify record read with `find`
 (`const product = await shopify.rest.Product.find({ session, id })`, then `product.title = t; await product.save()`)
 is a `PUT` of what the code sets to the id `find` was given; Python records get the attributes set one by one
 (`product.title = t`) in their body; `useQueryLoader` reports the variables its `loadQuery` is given in the component;

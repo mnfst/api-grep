@@ -3,8 +3,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { runInventory, type InventoryOptions } from "../eval/inventory/run.js";
-import { inProcessScanner, type Scanner } from "../eval/inventory/reports.js";
+import { runInventory, type InventoryOptions } from "../scripts/eval/inventory/run.js";
+import { inProcessScanner, type Scanner } from "../scripts/eval/inventory/reports.js";
 import { FIXTURES } from "./fixture-helpers.js";
 
 /**
@@ -82,7 +82,7 @@ describe("eval:inventory output", () => {
   });
 
   it("runs as a command, each scan in a child process with a 2 GB heap", () => {
-    const args = ["--import", "tsx", "eval/inventory.ts", "--repos", base.repos, "--inventory", base.inventory, "--manifest", base.manifest!];
+    const args = ["--import", "tsx", "scripts/eval/inventory.ts", "--repos", base.repos, "--inventory", base.inventory, "--manifest", base.manifest!];
     const output = execFileSync(process.execPath, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
     expect(output).toContain("**12 / 15 (80.0%)**");
     expect(output).toContain("**stopped: 0**");

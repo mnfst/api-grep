@@ -2,9 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { inventorySays, matchEntries, providerClass } from "../../eval/inventory/match.js";
-import { parseCsv, parseInventory, readBounded } from "../../eval/inventory/read.js";
-import { listRepos } from "../../eval/inventory/repos.js";
+import { inventorySays, matchEntries, providerClass } from "../../scripts/eval/inventory/match.js";
+import { parseCsv, parseInventory, readBounded } from "../../scripts/eval/inventory/read.js";
+import { listRepos } from "../../scripts/eval/inventory/repos.js";
 import type { Call } from "../../src/report/schema.js";
 
 const tmp = mkdtempSync(path.join(os.tmpdir(), "api-grep-inventory-unit-"));
