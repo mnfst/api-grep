@@ -15,6 +15,7 @@ import awsBedrockRuntime from "./registry/aws-bedrock-runtime.json" with { type:
 import awsS3 from "./registry/aws-s3.json" with { type: "json" };
 import geminiPhp from "./registry/gemini-php.json" with { type: "json" };
 import googleCloudFirestore from "./registry/google-cloud-firestore.json" with { type: "json" };
+import googleCloudStorage from "./registry/google-cloud-storage.json" with { type: "json" };
 import kreaitFirebase from "./registry/kreait-firebase.json" with { type: "json" };
 import mailgunPhp from "./registry/mailgun-php.json" with { type: "json" };
 import mercadopagoDxPhp from "./registry/mercadopago-dx-php.json" with { type: "json" };
@@ -42,6 +43,7 @@ export const PHP_REGISTRY = [
   twilioPhp,
   kreaitFirebase,
   googleCloudFirestore,
+  googleCloudStorage,
   sentryPhp,
   resendPhp,
   posthogPhp,

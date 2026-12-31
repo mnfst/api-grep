@@ -1,0 +1,16 @@
+{
+  "issue": "google/cloud-storage registry (an SDK coverage.sdks listed as unsupported)",
+  "calls": [
+    {"file": "Gallery.php", "line": 19, "provider": "google"},
+    {"file": "Gallery.php", "line": 25, "provider": "google"},
+    {"file": "Gallery.php", "line": 30, "provider": "google"},
+    {"file": "Gallery.php", "line": 35, "provider": "google"},
+    {"file": "Gallery.php", "line": 41, "provider": "google"},
+    {"file": "Gallery.php", "line": 42, "provider": "google"},
+    {"file": "Gallery.php", "line": 43, "provider": "google"},
+    {"file": "Gallery.php", "line": 48, "provider": "google"},
+    {"file": "Gallery.php", "line": 49, "provider": "google"},
+    {"file": "Gallery.php", "line": 54, "provider": "google"},
+    {"file": "Gallery.php", "line": 57, "provider": "google"}
+  ]
+}

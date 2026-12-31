@@ -1548,6 +1548,22 @@ exports[`regression fixtures > php/sdk/firebase 1`] = `
 ]
 `;
 
+exports[`regression fixtures > php/sdk/gcs 1`] = `
+[
+  "Gallery.php:19 google POST /upload/storage/v1/b/photo-bucket/o",
+  "Gallery.php:25 google GET /storage/v1/b/photo-bucket/o/{object}",
+  "Gallery.php:30 google DELETE /storage/v1/b/photo-bucket/o/albums/old.jpg",
+  "Gallery.php:35 google GET /storage/v1/b/photo-bucket/o",
+  "Gallery.php:41 google POST /storage/v1/b/photo-bucket/o/{sourceObject}/copyTo/b/archive-bucket/o/old/{name}",
+  "Gallery.php:42 google PATCH /storage/v1/b/photo-bucket/o/{object}",
+  "Gallery.php:43 google HEAD /storage/v1/b/photo-bucket/o/{object}",
+  "Gallery.php:48 google POST /storage/v1/b/photo-bucket/acl",
+  "Gallery.php:49 google GET /storage/v1/b/photo-bucket/iam",
+  "Gallery.php:54 google GET /storage/v1/b",
+  "Gallery.php:57 google POST /storage/v1/b",
+]
+`;
+
 exports[`regression fixtures > php/sdk/mercadopago 1`] = `
 [
   "Checkout.php:24 mercadopago POST /checkout/preferences",
