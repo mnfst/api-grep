@@ -2762,7 +2762,7 @@ exports[`php: SDKs > reads instances, factories, facades, static APIs and named 
         "reason": "excluded",
       },
       {
-        "file": "gcs/Assets.php",
+        "file": "gcs/Gallery.php",
         "reason": "excluded",
       },
       {

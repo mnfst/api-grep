@@ -1550,16 +1550,17 @@ exports[`regression fixtures > php/sdk/firebase 1`] = `
 
 exports[`regression fixtures > php/sdk/gcs 1`] = `
 [
-  "Assets.php:19 google POST /upload/storage/v1/b/demo-assets/o",
-  "Assets.php:24 google GET /storage/v1/b/demo-assets/o/reports/2024.pdf",
-  "Assets.php:30 google DELETE /storage/v1/b/demo-assets/o/{object}",
-  "Assets.php:35 google POST /storage/v1/b/demo-assets/o/reports/2024.pdf/copyTo/b/demo-archive/o/{destinationObject}",
-  "Assets.php:36 google PATCH /storage/v1/b/demo-assets/o/{object}",
-  "Assets.php:41 google POST /storage/v1/b/demo-assets/o/{object}/acl",
-  "Assets.php:46 google GET /storage/v1/b/demo-assets/o",
-  "Assets.php:49 google POST /storage/v1/b",
-  "Assets.php:54 google POST /upload/storage/v1/b/demo-assets/o",
-  "Assets.php:55 google GET /storage/v1/b/demo-assets/iam",
+  "Gallery.php:19 google POST /upload/storage/v1/b/photo-bucket/o",
+  "Gallery.php:25 google GET /storage/v1/b/photo-bucket/o/{object}",
+  "Gallery.php:30 google DELETE /storage/v1/b/photo-bucket/o/albums/old.jpg",
+  "Gallery.php:35 google GET /storage/v1/b/photo-bucket/o",
+  "Gallery.php:41 google POST /storage/v1/b/photo-bucket/o/{sourceObject}/copyTo/b/archive-bucket/o/old/{name}",
+  "Gallery.php:42 google PATCH /storage/v1/b/photo-bucket/o/{object}",
+  "Gallery.php:43 google HEAD /storage/v1/b/photo-bucket/o/{object}",
+  "Gallery.php:48 google POST /storage/v1/b/photo-bucket/acl",
+  "Gallery.php:49 google GET /storage/v1/b/photo-bucket/iam",
+  "Gallery.php:54 google GET /storage/v1/b",
+  "Gallery.php:57 google POST /storage/v1/b",
 ]
 `;
 

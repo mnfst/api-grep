@@ -279,7 +279,7 @@ that name in `coverage.sdks`.
 `createForBaseUri`, `HttpClientInterface`), curl handles (`curl_init` / `curl_setopt` / `curl_setopt_array`, reported
 at `curl_exec`), PSR-7 requests sent through `send` / `sendRequest`, `file_get_contents` / `fopen` on http(s) URLs or
 with an http stream context, WordPress `wp_remote_*`, and the SDKs in [`sdk-support.md`](sdk-support.md) (Stripe,
-openai-php, Anthropic, Gemini, AWS S3 and Bedrock runtime, Twilio, kreait Firebase, Google Cloud Firestore, Google Cloud Storage, Sentry,
+openai-php, Anthropic, Gemini, AWS S3 and Bedrock runtime, Twilio, kreait Firebase, Google Cloud Firestore and Cloud Storage, Sentry,
 Resend, PostHog, SendGrid, Mailgun, jolicode Slack, irazasyed/telegram-bot-sdk, mercadopago/dx-php 3.x and 2.x: its
 active records read the properties set on the variable, `$p->items = v`, lowered as `FunctionDef.attrSets`).
 
