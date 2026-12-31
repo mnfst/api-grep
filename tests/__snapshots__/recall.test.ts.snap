@@ -2122,6 +2122,17 @@ exports[`regression fixtures > python/sdk/bigquery 1`] = `
 ]
 `;
 
+exports[`regression fixtures > python/sdk/cerebras 1`] = `
+[
+  "assistant.py:10 cerebras POST /v1/chat/completions",
+  "assistant.py:18 cerebras POST /v1/completions",
+  "assistant.py:22 cerebras GET /v1/models",
+  "assistant.py:26 cerebras GET /v1/models/{model_id}",
+  "assistant.py:30 cerebras POST /v1/chat/completions",
+  "assistant.py:34 cerebras POST /v1/chat/completions",
+]
+`;
+
 exports[`regression fixtures > python/sdk/claude-agent 1`] = `
 [
   "reviewer.py:7 anthropic POST /v1/messages",
@@ -2210,6 +2221,15 @@ exports[`regression fixtures > python/sdk/huggingface 1`] = `
   "infer.py:17 huggingface POST /hf-inference/models/{model}",
   "infer.py:21 huggingface POST /hf-inference/models/{model}",
   "infer.py:25 huggingface GET /{repo_id}/resolve/{revision}/{filename}",
+]
+`;
+
+exports[`regression fixtures > python/sdk/langchain-cohere 1`] = `
+[
+  "search.py:5 cohere POST /v2/chat",
+  "search.py:7 cohere POST /v2/chat",
+  "search.py:9 cohere POST /v1/embed",
+  "search.py:11 cohere POST /v2/rerank",
 ]
 `;
 
@@ -2308,6 +2328,20 @@ exports[`regression fixtures > python/sdk/msgraph 1`] = `
   "directory.py:44 microsoft GET /v1.0/users/delta()",
   "directory.py:48 microsoft DELETE /v1.0/me/messages/{message_id}",
   "directory.py:52 microsoft GET /v1.0/{path}",
+]
+`;
+
+exports[`regression fixtures > python/sdk/notion 1`] = `
+[
+  "workspace.py:10 notion POST /v1/pages",
+  "workspace.py:17 notion POST /v1/data_sources/{data_source_id}/query",
+  "workspace.py:21 notion PATCH /v1/pages/{page_id}",
+  "workspace.py:25 notion GET /v1/pages/{page_id}",
+  "workspace.py:29 notion GET /v1/blocks/{block_id}/children",
+  "workspace.py:33 notion PATCH /v1/blocks/{block_id}/children",
+  "workspace.py:37 notion POST /v1/search",
+  "workspace.py:41 notion DELETE /v1/blocks/{block_id}",
+  "workspace.py:45 notion GET /v1/users/me",
 ]
 `;
 

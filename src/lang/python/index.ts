@@ -30,6 +30,8 @@ import firebaseAdmin from "./registry/firebase-admin.json" with { type: "json" }
 import googleCloudFirestore from "./registry/google-cloud-firestore.json" with { type: "json" };
 import googleGenai from "./registry/google-genai.json" with { type: "json" };
 import googleGenerativeai from "./registry/google-generativeai.json" with { type: "json" };
+import cerebrasCloudSdk from "./registry/cerebras-cloud-sdk.json" with { type: "json" };
+import notionClient from "./registry/notion-client.json" with { type: "json" };
 import groq from "./registry/groq.json" with { type: "json" };
 import together from "./registry/together.json" with { type: "json" };
 import zhipuai from "./registry/zhipuai.json" with { type: "json" };
@@ -74,6 +76,7 @@ import twilio from "./registry/twilio.json" with { type: "json" };
 import langchainOpenai from "./registry/langchain-openai.json" with { type: "json" };
 import langchainAnthropic from "./registry/langchain-anthropic.json" with { type: "json" };
 import langchainGoogleGenai from "./registry/langchain-google-genai.json" with { type: "json" };
+import langchainCohere from "./registry/langchain-cohere.json" with { type: "json" };
 import langchainGroq from "./registry/langchain-groq.json" with { type: "json" };
 import langchainMistralai from "./registry/langchain-mistralai.json" with { type: "json" };
 import langchainOllama from "./registry/langchain-ollama.json" with { type: "json" };
@@ -138,6 +141,8 @@ export const PYTHON_REGISTRY = [
   posthog,
   mistralai,
   groq,
+  notionClient,
+  cerebrasCloudSdk,
   together,
   zhipuai,
   zaiSdk,
@@ -154,6 +159,7 @@ export const PYTHON_REGISTRY = [
   langchainOpenai,
   langchainAnthropic,
   langchainGoogleGenai,
+  langchainCohere,
   langchainGroq,
   langchainMistralai,
   langchainOllama,

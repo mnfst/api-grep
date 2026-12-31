@@ -140,7 +140,7 @@ describe("python: diagnostics and coverage", () => {
   it("compares the PyPI SDKs declared and imported with the calls found", async () => {
     const r = await scanFixture("python/coverage");
     expect(r.coverage?.sdks.map((s) => [s.package, s.ecosystem, s.status, s.importSites, s.calls])).toEqual([
-      ["notion-client", "pypi", "unsupported", 1, 0],
+      ["notion-client", "pypi", "ok", 1, 1],
       ["sentry-sdk", "pypi", "imported-no-calls", 1, 0],
       ["stripe", "pypi", "ok", 1, 1],
       ["supabase", "pypi", "declared-not-imported", 0, 0],

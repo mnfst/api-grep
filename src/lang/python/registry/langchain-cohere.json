@@ -1,0 +1,49 @@
+{
+  "$comment": "langchain-cohere: a model built here sends its requests through the cohere 5.x client (`cohere.Client` / `ClientV2`, https://api.cohere.com, `base_url` overrides), so the constructor stands for the request its methods send. `ChatCohere` (invoke, stream, ainvoke) is POST /v2/chat through `client.v2.chat` / `chat_stream` (`raw_prompting=True` in a call selects the v1 /v1/chat stream, not read); `CohereEmbeddings` is `client.embed` (POST /v1/embed); `CohereRerank` builds a `ClientV2`, so `client.rerank` is POST /v2/rerank; the deprecated `Cohere` LLM is `client.generate` (POST /v1/generate). `get_num_tokens` (POST /v1/tokenize) and the default-model lookup (GET /v1/models) are not listed; `CohereRagRetriever` and the agent helpers call a model built elsewhere.",
+  "package": "langchain-cohere",
+  "imports": [
+    "langchain_cohere"
+  ],
+  "provider": "cohere",
+  "host": "api.cohere.com",
+  "auth": "bearer",
+  "generatedFrom": "manual (checked against langchain-cohere 0.6.0 chat_models.py, embeddings.py, rerank.py, llms.py and cohere 5.21.1 client.py, v2/raw_client.py, raw_base_client.py)",
+  "methods": {
+    "ChatCohere": {
+      "method": "POST",
+      "path": "/v2/chat",
+      "bodyKwargs": true,
+      "clientKwargs": true,
+      "baseUrlKw": [
+        "base_url"
+      ]
+    },
+    "CohereEmbeddings": {
+      "method": "POST",
+      "path": "/v1/embed",
+      "bodyKwargs": true,
+      "clientKwargs": true,
+      "baseUrlKw": [
+        "base_url"
+      ]
+    },
+    "CohereRerank": {
+      "method": "POST",
+      "path": "/v2/rerank",
+      "bodyKwargs": true,
+      "clientKwargs": true,
+      "baseUrlKw": [
+        "base_url"
+      ]
+    },
+    "Cohere": {
+      "method": "POST",
+      "path": "/v1/generate",
+      "bodyKwargs": true,
+      "clientKwargs": true,
+      "baseUrlKw": [
+        "base_url"
+      ]
+    }
+  }
+}

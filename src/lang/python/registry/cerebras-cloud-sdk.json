@@ -1,0 +1,25 @@
+{
+  "$comment": "cerebras-cloud-sdk (Stainless): `client = Cerebras()` / `AsyncCerebras()` (`Client` / `AsyncClient` are aliases), api key from `CEREBRAS_API_KEY` sent as a Bearer token, base URL `https://api.cerebras.ai` (`base_url` or `CEREBRAS_BASE_URL`); every path carries /v1. `chat.completions.create`, `completions.create`, `models.list` and `models.retrieve` are the SDK's only resources; the `format` option of the models calls is a query parameter. `with_raw_response`, `with_streaming_response` and `with_options` are builders.",
+  "package": "cerebras-cloud-sdk",
+  "imports": ["cerebras.cloud.sdk"],
+  "provider": "cerebras",
+  "host": "api.cerebras.ai",
+  "auth": "bearer",
+  "generatedFrom": "manual (checked against cerebras-cloud-sdk 2.0.0 source: _client.py, resources/chat/completions.py, resources/completions.py, resources/models.py)",
+  "instance": {
+    "names": ["Cerebras", "AsyncCerebras", "Client", "AsyncClient"],
+    "urlArg": {
+      "Cerebras": "kw:base_url",
+      "AsyncCerebras": "kw:base_url",
+      "Client": "kw:base_url",
+      "AsyncClient": "kw:base_url"
+    }
+  },
+  "builders": ["with_raw_response", "with_streaming_response", "with_options"],
+  "methods": {
+    "chat.completions.create": {"method": "POST", "path": "/v1/chat/completions", "bodyKwargs": true},
+    "completions.create": {"method": "POST", "path": "/v1/completions", "bodyKwargs": true},
+    "models.list": {"method": "GET", "path": "/v1/models", "queryKwargs": true},
+    "models.retrieve": {"method": "GET", "path": "/v1/models/{model_id}", "params": {"model_id": "arg:0"}, "queryKwargs": true}
+  }
+}

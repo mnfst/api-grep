@@ -9,7 +9,7 @@ are never silently missing. Raw HTTP calls to a provider's host are found in eve
 | language | packages with a registry | HTTP clients |
 |---|---|---|
 | TypeScript / JavaScript (npm) | 146 | `fetch`, `axios`, `got`, `ky`, `node http/https`, `jQuery`, `XMLHttpRequest`, `node-soap`, `AI SDK`, `Genkit`, `n8n / activepieces helpers`, `HTML forms` |
-| Python (PyPI) | 89 | `requests`, `httpx`, `aiohttp`, `urllib3`, `urllib`, `zeep` |
+| Python (PyPI) | 92 | `requests`, `httpx`, `aiohttp`, `urllib3`, `urllib`, `zeep` |
 | PHP (Composer) | 30 | `guzzle`, `laravel-http`, `symfony-http`, `wordpress`, `curl`, `php-stream`, `php-soap` |
 | Kotlin and Java (Maven) | 83 | `spring-rest`, `okhttp`, `java-http`, `ktor`, `spring-webclient`, `feign`, `retrofit`, `apache-httpclient`, `jaxrs-client`, `async-http-client`, `unirest`, `vertx-webclient` |
 | Go (modules) | 12 | `net-http`, `resty` |
@@ -38,7 +38,7 @@ are never silently missing. Raw HTTP calls to a provider's host are found in eve
 | Postmark | `postmark` | `postmarker` | `wildbit/postmark-php`, `symfony/postmark-mailer` | `com.postmarkapp:postmark` |  |  |  |
 | Brevo | **`@getbrevo/brevo`**, **`sib-api-v3-sdk`** | `brevo-python`, `sib-api-v3-sdk` | `getbrevo/brevo-php`, `sendinblue/api-v3-sdk`, `symfony/brevo-mailer` |  |  |  |  |
 | EmailJS | **`@emailjs/browser`**, **`@emailjs/nodejs`**, **`emailjs-com`** |  |  |  |  |  |  |
-| Notion | **`@notionhq/client`** | `notion-client` | `brd6/notion-sdk-php` | `com.github.seratch:notion-sdk-jvm-core` |  |  |  |
+| Notion | **`@notionhq/client`** | **`notion-client`** | `brd6/notion-sdk-php` | `com.github.seratch:notion-sdk-jvm-core` |  |  |  |
 | Linear | `@linear/sdk` |  |  |  |  |  |  |
 | HubSpot | `@hubspot/api-client` | `hubspot-api-client` | `hubspot/api-client` |  |  |  |  |
 | Salesforce | `jsforce` | `simple-salesforce` | `omniphx/forrest` |  |  |  |  |
@@ -60,8 +60,8 @@ are never silently missing. Raw HTTP calls to a provider's host are found in eve
 | Together AI | **`together-ai`**, **`@ai-sdk/togetherai`** | **`together`**, **`langchain-together`** |  |  |  |  |  |
 | Fireworks AI | **`@ai-sdk/fireworks`** | `fireworks-ai`, **`langchain-fireworks`** |  |  |  |  |  |
 | Perplexity | **`@ai-sdk/perplexity`** | `perplexityai`, `langchain-perplexity` |  |  |  |  |  |
-| Cerebras | **`@ai-sdk/cerebras`**, `@cerebras/cerebras_cloud_sdk` | `cerebras-cloud-sdk`, `langchain-cerebras` |  |  |  |  |  |
-| Cohere | **`cohere-ai`**, **`@ai-sdk/cohere`** | **`cohere`**, `langchain-cohere` |  | `com.cohere:cohere-java` |  |  |  |
+| Cerebras | **`@ai-sdk/cerebras`**, `@cerebras/cerebras_cloud_sdk` | **`cerebras-cloud-sdk`**, `langchain-cerebras` |  |  |  |  |  |
+| Cohere | **`cohere-ai`**, **`@ai-sdk/cohere`** | **`cohere`**, **`langchain-cohere`** |  | `com.cohere:cohere-java` |  |  |  |
 | Replicate | **`replicate`** | **`replicate`** |  |  |  |  |  |
 | Hugging Face | **`@huggingface/inference`** | **`huggingface-hub`**, **`langchain-huggingface`** |  |  |  |  |  |
 | ElevenLabs | **`elevenlabs`**, **`@elevenlabs/elevenlabs-js`** | **`elevenlabs`** |  |  |  |  |  |

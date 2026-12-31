@@ -1,0 +1,9 @@
+{
+  "issue": "langchain-cohere registry",
+  "calls": [
+    {"file": "search.py", "line": 5, "provider": "cohere"},
+    {"file": "search.py", "line": 7, "provider": "cohere"},
+    {"file": "search.py", "line": 9, "provider": "cohere"},
+    {"file": "search.py", "line": 11, "provider": "cohere"}
+  ]
+}
