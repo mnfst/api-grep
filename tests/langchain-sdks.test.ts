@@ -4,6 +4,17 @@ import { at, scanFixture } from "./fixture-helpers.js";
 
 const keys = (c: Call): string[] => Object.keys((c.body as { properties?: object } | undefined)?.properties ?? {}).sort();
 
+describe("langchain-cohere", () => {
+  it("reads chat (v2), embeddings (v1) and rerank (v2) at the client's host or a base URL the code gives", async () => {
+    const r = await scanFixture("python/sdk/langchain-cohere");
+    expect(at(r, "search.py", 5)).toMatchObject({ provider: "cohere", method: "POST", host: "api.cohere.com", pathTemplate: "/v2/chat", model: { values: ["command-a-03-2025"] } });
+    expect(keys(at(r, "search.py", 5))).toEqual(["model", "temperature"]);
+    expect(at(r, "search.py", 7)).toMatchObject({ host: "llm.example-gateway.com", pathTemplate: "/v2/chat" });
+    expect(at(r, "search.py", 9)).toMatchObject({ pathTemplate: "/v1/embed" });
+    expect(at(r, "search.py", 11)).toMatchObject({ pathTemplate: "/v2/rerank" });
+  });
+});
+
 describe("LangChain hosted-model integrations (Python)", () => {
   const hosted = scanFixture("python/sdk/langchain-hosted");
 

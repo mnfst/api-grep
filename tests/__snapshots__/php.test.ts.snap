@@ -2749,16 +2749,20 @@ exports[`php: SDKs > reads instances, factories, facades, static APIs and named 
     "complete": true,
     "droppedCalls": [],
     "filesScanned": 3,
-    "filesSeen": 8,
+    "filesSeen": 9,
     "languages": {
       "php": {
         "filesScanned": 3,
-        "filesSeen": 8,
+        "filesSeen": 9,
       },
     },
     "skipped": [
       {
         "file": "firebase/Users.php",
+        "reason": "excluded",
+      },
+      {
+        "file": "gcs/Assets.php",
         "reason": "excluded",
       },
       {
@@ -2779,7 +2783,7 @@ exports[`php: SDKs > reads instances, factories, facades, static APIs and named 
       },
     ],
     "skippedCounts": {
-      "excluded": 5,
+      "excluded": 6,
     },
     "unfollowed": [],
   },

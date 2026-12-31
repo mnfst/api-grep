@@ -1,0 +1,11 @@
+{
+  "issue": "cerebras-cloud-sdk registry",
+  "calls": [
+    {"file": "assistant.py", "line": 10, "provider": "cerebras"},
+    {"file": "assistant.py", "line": 18, "provider": "cerebras"},
+    {"file": "assistant.py", "line": 22, "provider": "cerebras"},
+    {"file": "assistant.py", "line": 26, "provider": "cerebras"},
+    {"file": "assistant.py", "line": 30, "provider": "cerebras"},
+    {"file": "assistant.py", "line": 34, "provider": "cerebras"}
+  ]
+}

@@ -215,7 +215,7 @@ use the keyword-argument fields (`bodyKwargs`, `kw:<name>`), like Python.
 [`sdk-support.md`](sdk-support.md) (OpenAI and Azure OpenAI, Anthropic and its Bedrock / Vertex clients, Google Gen AI,
 Google Generative AI, Supabase, Firebase Admin, Google Cloud Firestore, Sentry, Stripe, boto3 S3, Bedrock runtime, DynamoDB, SES, SES v2, SQS and SNS (also through aioboto3, aiobotocore and botocore:
 entries derived from boto3's in `src/lang/python/aws.ts`, so a call names the package the code uses),
-Twilio, Slack (slack-sdk and slack-bolt), Resend, PostHog, Mistral, Groq, Together, Z.ai (zhipuai, zai-sdk), Cohere, ElevenLabs, Convex, python-telegram-bot, aiogram,
+Twilio, Slack (slack-sdk and slack-bolt), Resend, PostHog, Mistral, Groq, Cerebras, Together, Z.ai (zhipuai, zai-sdk), Cohere (cohere, langchain-cohere), notion-client, ElevenLabs, Convex, python-telegram-bot, aiogram,
 pyTelegramBotAPI, discord.py and its forks, huggingface_hub, replicate, fal-client, sendgrid, mercadopago, msgraph-sdk and msgraph-beta-sdk, claude-agent-sdk, PyGithub, google-cloud-storage,
 google-cloud-secret-manager, google-cloud-aiplatform (`vertexai` models, `aiplatform.Endpoint`; `{project}` / `{location}` from the one
 `vertexai.init` call, the `setup:` param source of `src/lang/ir/setup.ts`), google-cloud-bigquery (ids split at their dots, `#.-N` in
@@ -279,7 +279,7 @@ that name in `coverage.sdks`.
 `createForBaseUri`, `HttpClientInterface`), curl handles (`curl_init` / `curl_setopt` / `curl_setopt_array`, reported
 at `curl_exec`), PSR-7 requests sent through `send` / `sendRequest`, `file_get_contents` / `fopen` on http(s) URLs or
 with an http stream context, WordPress `wp_remote_*`, and the SDKs in [`sdk-support.md`](sdk-support.md) (Stripe,
-openai-php, Anthropic, Gemini, AWS S3 and Bedrock runtime, Twilio, kreait Firebase, Google Cloud Firestore, Sentry,
+openai-php, Anthropic, Gemini, AWS S3 and Bedrock runtime, Twilio, kreait Firebase, Google Cloud Firestore, Google Cloud Storage, Sentry,
 Resend, PostHog, SendGrid, Mailgun, jolicode Slack, irazasyed/telegram-bot-sdk, mercadopago/dx-php 3.x and 2.x: its
 active records read the properties set on the variable, `$p->items = v`, lowered as `FunctionDef.attrSets`).
 

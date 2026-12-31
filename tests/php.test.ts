@@ -100,6 +100,12 @@ describe("php: SDKs", () => {
     expect(at(r, "Users.php", 20)).toMatchObject({ host: "identitytoolkit.googleapis.com", sdk: { chain: "createUser" } });
     expect(at(r, "Users.php", 25)).toMatchObject({ method: "PATCH", pathTemplate: "/v1/projects/{projectId}/databases/(default)/documents/users/{uid}" });
     expect(r.calls.some((c) => c.location.line === 41)).toBe(false);
+    const gcs = await scanFixture("php/sdk/gcs");
+    expect(at(gcs, "Assets.php", 19)).toMatchObject({ provider: "google", host: "storage.example.test", method: "POST", pathTemplate: "/upload/storage/v1/b/demo-assets/o", bodyEncoding: "multipart" });
+    expect(at(gcs, "Assets.php", 24)).toMatchObject({ method: "GET", pathTemplate: "/storage/v1/b/demo-assets/o/reports/2024.pdf" });
+    expect(at(gcs, "Assets.php", 30)).toMatchObject({ method: "DELETE", sdk: { chain: "bucket.object.delete" } });
+    expect(at(gcs, "Assets.php", 49)).toMatchObject({ method: "POST", pathTemplate: "/storage/v1/b" });
+    expect(gcs.calls.some((c) => c.location.line === 56 || c.location.line === 57)).toBe(false);
     const sentry = await scanFixture("php/sdk/sentry");
     // `track()` -> `report($e)` sends the same request as the capture inside `report`: not a call of its own
     expect(sentry.calls.map((c) => [c.location.line, c.sdk?.chain, c.via ?? null])).toEqual([

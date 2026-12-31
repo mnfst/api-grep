@@ -4,6 +4,32 @@ import { at, scanFixture } from "./fixture-helpers.js";
 
 const keys = (c: Call): string[] => Object.keys((c.body as { properties?: object } | undefined)?.properties ?? {}).sort();
 
+describe("notion-client", () => {
+  it("reads the endpoint objects under /v1: ids as arguments, keyword arguments as body or query, a base URL the code gives", async () => {
+    const r = await scanFixture("python/sdk/notion");
+    expect(at(r, "workspace.py", 10)).toMatchObject({ provider: "notion", method: "POST", host: "api.notion.com", pathTemplate: "/v1/pages", authScheme: "bearer" });
+    expect(keys(at(r, "workspace.py", 10))).toEqual(["parent", "properties"]);
+    expect(at(r, "workspace.py", 17)).toMatchObject({ pathTemplate: "/v1/data_sources/{data_source_id}/query" });
+    expect(at(r, "workspace.py", 25)).toMatchObject({ method: "GET", pathTemplate: "/v1/pages/{page_id}", query: ["filter_properties"] });
+    expect(at(r, "workspace.py", 33)).toMatchObject({ method: "PATCH", pathTemplate: "/v1/blocks/{block_id}/children" });
+    expect(at(r, "workspace.py", 37)).toMatchObject({ method: "POST", pathTemplate: "/v1/search" });
+    expect(at(r, "workspace.py", 41)).toMatchObject({ method: "DELETE" });
+    expect(at(r, "workspace.py", 45)).toMatchObject({ host: "notion-proxy.example-gateway.com", pathTemplate: "/v1/users/me" });
+  });
+});
+
+describe("cerebras-cloud-sdk", () => {
+  it("reads the Cerebras client under /v1, its query and a base URL the code gives", async () => {
+    const r = await scanFixture("python/sdk/cerebras");
+    expect(at(r, "assistant.py", 10)).toMatchObject({ provider: "cerebras", method: "POST", host: "api.cerebras.ai", pathTemplate: "/v1/chat/completions", authScheme: "bearer", model: { values: ["llama3.1-8b"] } });
+    expect(keys(at(r, "assistant.py", 10))).toEqual(["max_completion_tokens", "messages", "model"]);
+    expect(at(r, "assistant.py", 18)).toMatchObject({ pathTemplate: "/v1/completions" });
+    expect(at(r, "assistant.py", 26)).toMatchObject({ method: "GET", pathTemplate: "/v1/models/{model_id}", query: ["format"] });
+    expect(at(r, "assistant.py", 30)).toMatchObject({ pathTemplate: "/v1/chat/completions" });
+    expect(at(r, "assistant.py", 34)).toMatchObject({ host: "llm.example-gateway.com", pathTemplate: "/v1/chat/completions" });
+  });
+});
+
 describe("Z.ai Python SDKs", () => {
   const zai = scanFixture("python/sdk/zai");
 

@@ -1,0 +1,15 @@
+{
+  "issue": "google/cloud-storage registry",
+  "calls": [
+    {"file": "Assets.php", "line": 19, "provider": "google"},
+    {"file": "Assets.php", "line": 24, "provider": "google"},
+    {"file": "Assets.php", "line": 30, "provider": "google"},
+    {"file": "Assets.php", "line": 35, "provider": "google"},
+    {"file": "Assets.php", "line": 36, "provider": "google"},
+    {"file": "Assets.php", "line": 41, "provider": "google"},
+    {"file": "Assets.php", "line": 46, "provider": "google"},
+    {"file": "Assets.php", "line": 49, "provider": "google"},
+    {"file": "Assets.php", "line": 54, "provider": "google"},
+    {"file": "Assets.php", "line": 55, "provider": "google"}
+  ]
+}

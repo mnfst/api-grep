@@ -1827,16 +1827,20 @@ exports[`python: SDKs > reads clients, module-level APIs and keyword-argument bo
     "complete": true,
     "droppedCalls": [],
     "filesScanned": 3,
-    "filesSeen": 53,
+    "filesSeen": 56,
     "languages": {
       "python": {
         "filesScanned": 3,
-        "filesSeen": 53,
+        "filesSeen": 56,
       },
     },
     "skipped": [
       {
         "file": "bigquery/warehouse.py",
+        "reason": "excluded",
+      },
+      {
+        "file": "cerebras/assistant.py",
         "reason": "excluded",
       },
       {
@@ -1869,6 +1873,10 @@ exports[`python: SDKs > reads clients, module-level APIs and keyword-argument bo
       },
       {
         "file": "huggingface/infer.py",
+        "reason": "excluded",
+      },
+      {
+        "file": "langchain-cohere/search.py",
         "reason": "excluded",
       },
       {
@@ -1937,6 +1945,10 @@ exports[`python: SDKs > reads clients, module-level APIs and keyword-argument bo
       },
       {
         "file": "msgraph/directory.py",
+        "reason": "excluded",
+      },
+      {
+        "file": "notion/workspace.py",
         "reason": "excluded",
       },
       {
@@ -2037,7 +2049,7 @@ exports[`python: SDKs > reads clients, module-level APIs and keyword-argument bo
       },
     ],
     "skippedCounts": {
-      "excluded": 50,
+      "excluded": 53,
     },
     "unfollowed": [],
   },
