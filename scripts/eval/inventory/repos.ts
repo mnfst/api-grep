@@ -1,8 +1,8 @@
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { isInside, realPath } from "../../src/files.js";
-import { LANGUAGE_IDS } from "../../src/lang/index.js";
-import type { Language } from "../../src/report/schema.js";
+import { isInside, realPath } from "../../../src/files.js";
+import { LANGUAGE_IDS } from "../../../src/lang/index.js";
+import type { Language } from "../../../src/report/schema.js";
 import { normalizeFile, parseJson, readBounded } from "./read.js";
 
 /** A repository of the evaluation: `<repos>/<name>`, scanned at `subdir` when there is one. */
@@ -48,7 +48,7 @@ function specOf(reposDir: string, raw: unknown): RepoSpec {
 
 /**
  * The repositories to evaluate: every directory under `reposDir`, or the entries of a manifest shaped like
- * `eval/repos.json` (`name`, optional `subdir` and `language`; `url` is not used).
+ * `scripts/eval/repos.json` (`name`, optional `subdir` and `language`; `url` is not used).
  */
 export function listRepos(dir: string, manifest?: string): RepoSpec[] {
   // absolute: a repository named `-x` must never reach the scan command line as an option

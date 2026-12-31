@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please do not open a public issue for security problems. Report them privately through
-[GitHub private vulnerability reporting](https://github.com/okapi-hq/api-grep/security/advisories/new).
+[GitHub private vulnerability reporting](https://github.com/mnfst/api-grep/security/advisories/new).
 
 Include a description of the issue, steps or a snippet to reproduce it, and its impact. You
 should get a first answer within a few days. Fixes are released on `main`, and the report is
@@ -19,8 +19,8 @@ read files outside the scanned directory or open connections. For `api-grep serv
 its temporary directory, brings a link or leaves files behind, a request that gets past the token, or a child process
 that outlives its request. The
 protections in place are
-listed in [docs/security-model.md](docs/security-model.md#scanning-untrusted-code) and
-tested in [`tests/e2e/security.e2e.test.ts`](tests/e2e/security.e2e.test.ts).
+listed in [docs/security-model.md](../docs/security-model.md#scanning-untrusted-code) and
+tested in [`tests/e2e/security.e2e.test.ts`](../tests/e2e/security.e2e.test.ts).
 
 ## Dependencies
 

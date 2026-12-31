@@ -1,4 +1,4 @@
-import type { Report } from "../../src/report/schema.js";
+import type { Report } from "../../../src/report/schema.js";
 import { inventorySays, matchEntries, providerClass, type Match, type ProviderClass } from "./match.js";
 import type { Inventory, InventoryEntry } from "./read.js";
 import type { ScanOutcome } from "./reports.js";

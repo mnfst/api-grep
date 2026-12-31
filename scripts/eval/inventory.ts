@@ -4,7 +4,7 @@ import { runInventory } from "./inventory/run.js";
 /**
  * The private evaluation of #114 in one command: scans every repository under `--repos`, matches the calls with a
  * reference inventory of call sites and prints the totals of the four checks (#3, #4, #7, #8). Usage and the inventory
- * format: eval/README.md.
+ * format: scripts/eval/README.md.
  */
 
 function whole(value: string): number {
@@ -16,7 +16,7 @@ function whole(value: string): number {
 const program = new Command("eval:inventory")
   .requiredOption("--repos <dir>", "one subdirectory per repository")
   .requiredOption("--inventory <file>", "reference inventory, CSV or JSON (repo,file,line[,service,kind,target])")
-  .option("--manifest <file>", "repositories to run, shaped like eval/repos.json (name, subdir, language); default: every subdirectory of --repos")
+  .option("--manifest <file>", "repositories to run, shaped like scripts/eval/repos.json (name, subdir, language); default: every subdirectory of --repos")
   .option("--reports <dir>", "read <dir>/<repo>.json reports instead of scanning")
   .option("--out <dir>", "keep the report of each scan in <dir>/<repo>.json")
   .option("--tolerance <n>", "lines between an inventory entry and a reported call", whole, 3)

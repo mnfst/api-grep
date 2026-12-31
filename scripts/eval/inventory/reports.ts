@@ -3,9 +3,9 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { toJson } from "../../src/report/json.js";
-import { ReportSchema, type Report } from "../../src/report/schema.js";
-import { scan } from "../../src/scan.js";
+import { toJson } from "../../../src/report/json.js";
+import { ReportSchema, type Report } from "../../../src/report/schema.js";
+import { scan } from "../../../src/scan.js";
 import { parseJson, readBounded } from "./read.js";
 import type { RepoSpec } from "./repos.js";
 
@@ -19,7 +19,7 @@ export interface ScanOutcome {
 
 export type Scanner = (repo: RepoSpec) => Promise<ScanOutcome>;
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 /** A report of a very large repository is tens of megabytes; past this it would not parse under a 2 GB heap anyway. */
 const MAX_REPORT_BYTES = 512 * 1024 * 1024;
 
@@ -67,7 +67,7 @@ export function cliScanner(outDir: string | undefined, timeoutMs: number): Scann
   };
 }
 
-/** Runs `scan()` in this process, like `eval/run.ts`: faster, but an out-of-memory stops the whole run. */
+/** Runs `scan()` in this process, like `scripts/eval/run.ts`: faster, but an out-of-memory stops the whole run. */
 export function inProcessScanner(outDir?: string): Scanner {
   return async (repo) => {
     try {

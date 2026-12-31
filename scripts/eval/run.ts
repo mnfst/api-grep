@@ -2,9 +2,9 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { toJson } from "../src/report/json.js";
-import type { Language, Report } from "../src/report/schema.js";
-import { scan } from "../src/scan.js";
+import { toJson } from "../../src/report/json.js";
+import type { Language, Report } from "../../src/report/schema.js";
+import { scan } from "../../src/scan.js";
 
 interface RepoSpec {
   name: string;
@@ -95,7 +95,7 @@ function markdown(rows: Row[], commits: Map<string, string | undefined>): string
   return [
     `# api-grep eval run — ${new Date().toISOString().slice(0, 10)}`,
     "",
-    `Shallow clones, no \`node_modules\` installed in the targets (types of third-party packages are therefore unresolved; SDK detection relies on imports). Per-repo JSON reports are in \`eval/out/<repo>.json\`.`,
+    `Shallow clones, no \`node_modules\` installed in the targets (types of third-party packages are therefore unresolved; SDK detection relies on imports). Per-repo JSON reports are in \`scripts/eval/out/<repo>.json\`.`,
     "",
     head,
     ...body,

@@ -48,7 +48,7 @@ describe("scan output", () => {
     const all = cli(["scan", gotky]);
     expect(all.status).toBe(0);
     expect(all.stdout).toMatch(/got\.ts\s+typescript/);
-    expect(all.stdout).toMatch(/\d+ calls in 2 files; languages: typescript=\d+/);
+    expect(all.stdout).toMatch(/\d+ API calls to \d+ providers? in 2 files/);
   });
 
   it("prints runnable curl commands: comments, curl lines and their flags only", () => {
